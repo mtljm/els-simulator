@@ -2,16 +2,22 @@
 <html lang="ko">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ELS 주가 경로 시뮬레이터</title>
+<title>금리·주식 통합 ELS 시뮬레이터</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#091423;color:#e9f1fc;font:16px/1.55 system-ui,sans-serif}main{max-width:1080px;margin:auto;padding:40px 20px}h1{font-size:clamp(26px,5vw,42px);margin:0}h2{margin:0 0 12px;font-size:21px}p{margin:8px 0;color:#b2c2d7}.panel{background:#112136;border:1px solid #2b415e;border-radius:14px;padding:20px;margin-top:18px}.grid,form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;align-items:end}label{display:grid;gap:5px}input,button{font:inherit;width:100%;border-radius:8px;padding:9px 10px;border:1px solid #57718e}input{background:#0a192a;color:#fff}button{background:#67edcb;color:#09251f;font-weight:700;cursor:pointer}button:disabled{opacity:.65}output{display:block;color:#67edcb;font-size:25px;font-weight:700}.asset-a{color:#67edcb}.asset-b{color:#8cb5ff}.asset-c{color:#f2aaff}canvas{display:block;width:100%;height:300px}#status{min-height:1.55em}
 .table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{padding:9px 12px;text-align:right;border-bottom:1px solid #2b415e}th:first-child{text-align:left}thead{color:#b2c2d7}
 [hidden]{display:none!important}.settings-form{display:block}.settings-form button[type=submit]{margin-top:14px;width:auto}.tabs{display:flex;gap:8px;margin-bottom:14px}.tabs button{width:auto;background:#0a192a;color:#e9f1fc}.tabs button[aria-pressed=true]{background:#67edcb;color:#09251f}.inputs td{min-width:130px}.inputs label{white-space:normal;text-align:left}select{font:inherit;padding:9px;background:#0a192a;color:white;border:1px solid #57718e;border-radius:8px}#barrier-inputs{margin-top:10px}#rate-chart{margin-top:12px}
 </style>
 <main>
-<h1>ELS 주가 경로 시뮬레이터</h1>
+<h1>금리·주식 통합 ELS 시뮬레이터</h1>
+<a href="./index.html" download="ELS-시뮬레이터.html" style="color:#67edcb">시뮬레이터 HTML 다운로드</a>
 <p>시드와 입력 조건이 같으면 동일한 주가 경로와 평가 결과를 얻습니다.</p>
 <section class="panel">
+<details><summary>엑셀 입력 및 자동 채우기</summary>
+<p>현재 입력값을 엑셀 양식으로 내려받아 수정한 뒤 XML 또는 XLSX로 불러오세요. 시트명과 열 제목을 유지하고, % 열에는 8%를 숫자 8로 입력하세요.</p>
+<div class="grid"><button id="export-book" type="button">현재 값으로 엑셀 양식 받기</button><label>엑셀 파일 불러오기<input id="import-book" type="file" accept=".xml,.xlsx"></label></div>
+<p>자동 채우기는 빈 셀에만 적용됩니다. 발행일에는 평가일 주가를 최초기준가격으로, 2회차 이후 쿠폰과 상환기준은 직전 값으로 채웁니다. 평가시점은 직전 간격을 연장하며 첫 간격은 1회 시점을 사용합니다. 그 밖의 빈 셀은 현재 화면값을 유지합니다.</p>
+<button type="button" id="fill-blanks">화면의 빈칸 자동 채우기</button><p id="mapping-status" role="status"></p></details>
 <form id="settings" class="settings-form" novalidate>
 <div class="tabs" role="group" aria-label="입력 화면">
 <button type="button" id="stock-tab" aria-controls="stock-panel" aria-pressed="true">주식</button>
@@ -19,15 +25,15 @@
 </div>
 <div id="stock-panel" role="region" aria-labelledby="stock-tab">
 <div class="table-wrap"><table class="inputs" aria-label="공통정보와 기초자산 입력"><tbody>
-<tr><th scope="row">공통정보</th><td><label>시드 번호<input name="seed" type="number" min="0" max="4294967295" step="1" value="42" required></label></td><td><label>경로 수<input name="count" type="number" min="100" max="20000" step="1" value="10000" required></label></td><td><label>연 단리 쿠폰 (%)<input name="coupon" type="number" min="0" max="100" step="0.01" value="8" required></label></td><td><label>낙인 기준 (%)<input name="knockIn" type="number" min="0" max="100" step="0.01" value="55" required></label></td></tr>
+<tr><th scope="row">공통정보</th><td><label>시드 번호<input name="seed" type="number" min="0" max="4294967295" step="1" value="42" required></label></td><td><label>경로 수<input name="count" type="number" min="100" max="20000" step="1" value="10000" required></label></td><td><label>낙인 기준 (%)<input name="knockIn" type="number" min="0" max="100" step="0.01" value="55" required></label></td></tr>
 <tr><th scope="row">기초자산 1</th><td><label>최초기준가격<input name="reference1" type="number" min="0.000001" max="1000000000000" step="any" value="100" required></label></td><td><label>평가일 주가<input name="spot1" type="number" min="0.000001" max="1000000000000" step="any" value="100" required></label></td><td><label>연 변동성 (%)<input name="vol1" type="number" min="0" max="200" step="0.1" value="25" required></label></td><td><label>연 배당수익률 (%)<input name="dividend1" type="number" min="0" max="100" step="0.01" value="1" required></label></td></tr>
 <tr><th scope="row">기초자산 2</th><td><label>최초기준가격<input name="reference2" type="number" min="0.000001" max="1000000000000" step="any" value="100" required></label></td><td><label>평가일 주가<input name="spot2" type="number" min="0.000001" max="1000000000000" step="any" value="100" required></label></td><td><label>연 변동성 (%)<input name="vol2" type="number" min="0" max="200" step="0.1" value="30" required></label></td><td><label>연 배당수익률 (%)<input name="dividend2" type="number" min="0" max="100" step="0.01" value="2" required></label></td></tr>
 <tr><th scope="row">기초자산 3</th><td><label>최초기준가격<input name="reference3" type="number" min="0.000001" max="1000000000000" step="any" value="100" required></label></td><td><label>평가일 주가<input name="spot3" type="number" min="0.000001" max="1000000000000" step="any" value="100" required></label></td><td><label>연 변동성 (%)<input name="vol3" type="number" min="0" max="200" step="0.1" value="35" required></label></td><td><label>연 배당수익률 (%)<input name="dividend3" type="number" min="0" max="100" step="0.01" value="1.5" required></label></td></tr>
 </tbody></table></div>
 <h2>주가 상관계수</h2>
 <div class="grid"><label>1–2 상관계수<input name="rhoAB" type="number" min="-1" max="1" step="0.01" value="0.6" required></label><label>1–3 상관계수<input name="rhoAC" type="number" min="-1" max="1" step="0.01" value="0.5" required></label><label>2–3 상관계수<input name="rhoBC" type="number" min="-1" max="1" step="0.01" value="0.5" required></label></div>
-<h2 id="barrier-inputs">회차별 상환기준</h2>
-<div class="grid"><label>6개월 (%)<input name="barrier0" type="number" min="0" max="300" step="0.01" value="90" required></label><label>12개월 (%)<input name="barrier1" type="number" min="0" max="300" step="0.01" value="90" required></label><label>18개월 (%)<input name="barrier2" type="number" min="0" max="300" step="0.01" value="85" required></label><label>24개월 (%)<input name="barrier3" type="number" min="0" max="300" step="0.01" value="85" required></label><label>30개월 (%)<input name="barrier4" type="number" min="0" max="300" step="0.01" value="80" required></label><label>36개월 만기 (%)<input name="barrier5" type="number" min="0" max="300" step="0.01" value="75" required></label></div>
+<div class="grid"><label>발행 후 경과기간 (년)<input name="elapsed" type="number" min="0" max="30" step="any" value="0" required></label><label>평가일 이전 낙인<select name="pastKI"><option value="0">미발생</option><option value="1">발생</option></select></label></div><p>평가일 현재 살아 있는 계약을 대상으로 합니다. 평가일 당일까지의 상환 판정은 완료된 것으로 처리합니다. 주가 경로는 평가일 주가에서 시작하며 최초기준가격 대비 %로 표시합니다.</p><h2 id="barrier-inputs">회차별 상환기준과 쿠폰</h2><p>상환된 회차의 연 쿠폰율을 발행일부터 상환일까지 적용합니다. 예를 들어 1.5년에 연 8%로 상환되면 원금 100당 112를 지급합니다.</p>
+<div class="tabs"><button type="button" id="add-round">마지막 회차 추가</button><button type="button" id="remove-round">마지막 회차 삭제</button></div><div class="grid" id="schedule"><div><label>1회 시점 (발행 후 년)<input name="time0" type="number" min="0.001" max="30" step="any" value="0.5" required></label><label>상환기준 (%)<input name="barrier0" type="number" min="0" max="300" step="0.01" value="90" required></label><label>연 단리 쿠폰 (%)<input name="coupon0" type="number" min="0" max="100" step="0.01" value="8" required></label></div><div><label>2회 시점 (발행 후 년)<input name="time1" type="number" min="0.001" max="30" step="any" value="1" required></label><label>상환기준 (%)<input name="barrier1" type="number" min="0" max="300" step="0.01" value="90" required></label><label>연 단리 쿠폰 (%)<input name="coupon1" type="number" min="0" max="100" step="0.01" value="8" required></label></div><div><label>3회 시점 (발행 후 년)<input name="time2" type="number" min="0.001" max="30" step="any" value="1.5" required></label><label>상환기준 (%)<input name="barrier2" type="number" min="0" max="300" step="0.01" value="85" required></label><label>연 단리 쿠폰 (%)<input name="coupon2" type="number" min="0" max="100" step="0.01" value="8" required></label></div><div><label>4회 시점 (발행 후 년)<input name="time3" type="number" min="0.001" max="30" step="any" value="2" required></label><label>상환기준 (%)<input name="barrier3" type="number" min="0" max="300" step="0.01" value="85" required></label><label>연 단리 쿠폰 (%)<input name="coupon3" type="number" min="0" max="100" step="0.01" value="8" required></label></div><div><label>5회 시점 (발행 후 년)<input name="time4" type="number" min="0.001" max="30" step="any" value="2.5" required></label><label>상환기준 (%)<input name="barrier4" type="number" min="0" max="300" step="0.01" value="80" required></label><label>연 단리 쿠폰 (%)<input name="coupon4" type="number" min="0" max="100" step="0.01" value="8" required></label></div><div><label>6회 만기 시점 (발행 후 년)<input name="time5" type="number" min="0.001" max="30" step="any" value="3" required></label><label>상환기준 (%)<input name="barrier5" type="number" min="0" max="300" step="0.01" value="75" required></label><label>연 단리 쿠폰 (%)<input name="coupon5" type="number" min="0" max="100" step="0.01" value="8" required></label></div></div>
 </div>
 <div id="rate-panel" role="region" aria-labelledby="rate-tab" hidden>
 <div class="grid">
@@ -52,10 +58,10 @@
 </section>
 <section class="panel">
 <h2 id="redemption-heading">회차별 상환 판정</h2>
-<p>직전 회차까지 미상환된 경로만 평가합니다. 상환 비중은 전체 시뮬레이션 경로 대비입니다.</p>
+<p>직전 회차까지 미상환된 경로만 평가합니다. 상환 비중은 전체 경로 대비입니다. 평가액 기여분은 해당 회차의 할인 지급액 합계를 전체 경로 수로 나눈 값입니다.</p>
 <div class="table-wrap">
 <table aria-labelledby="redemption-heading">
-<thead><tr><th scope="col">평가 시점</th><th scope="col">상환 기준</th><th scope="col">평가 대상</th><th scope="col">기준 충족 상환</th><th scope="col">낙인 없이 만기 상환</th><th scope="col">낙인·기준 미달 상환</th><th scope="col">상환 비중</th><th scope="col">평가 후 미상환</th></tr></thead>
+<thead><tr><th scope="col">평가 시점</th><th scope="col">상환 기준</th><th scope="col">평가 대상</th><th scope="col">기준 충족 상환</th><th scope="col">낙인 없이 만기 상환</th><th scope="col">낙인·기준 미달 상환</th><th scope="col">상환 비중</th><th scope="col">평가 후 미상환</th><th scope="col">평가액 기여분</th></tr></thead>
 <tbody id="redemptions"></tbody>
 </table>
 </div>
@@ -68,18 +74,44 @@
 </section>
 <section class="panel">
 <h2>예시 계약과 평가 가정</h2>
-<p>3년 만기입니다. 6개월마다 세 자산의 최초기준가격 대비 비율 중 최솟값을 입력한 회차별 상환기준과 비교합니다. 기준을 충족하면 원금과 보유기간에 해당하는 단리 쿠폰을 지급합니다.</p>
-<p>만기 기준을 밑돌아도 평가일 이후 관측한 일별 종가에서 낙인 기준 이하로 떨어진 적이 없으면 원금과 쿠폰을 지급합니다. 낙인이 있고 만기 기준 미달이면 원금에 최저 가격 비율을 곱한 금액을 원금 한도로 지급합니다.</p>
-<p>연 252거래일을 적용합니다. 경로별 단기금리 적분은 일별 사다리꼴 근사로 계산해 주가 드리프트와 지급액 할인에 사용합니다. 평가일 이전 낙인 이력은 미발생으로 가정하며 지급일은 평가일과 같습니다.</p>
+<p>마지막 회차가 만기입니다. 각 평가시점에 세 자산의 최초기준가격 대비 비율 중 최솟값을 입력한 회차별 상환기준과 비교합니다. 기준을 충족하면 원금과 보유기간에 해당하는 단리 쿠폰을 지급합니다.</p>
+<p>만기 기준을 밑돌아도 과거 이력과 모의 경로 모두에서 낙인이 없으면 원금과 쿠폰을 지급합니다. 낙인이 있고 만기 기준 미달이면 원금에 최저 가격 비율을 곱한 금액을 원금 한도로 지급합니다.</p>
+<p>연 252거래일을 적용합니다. 경로별 단기금리 적분은 일별 사다리꼴 근사로 계산해 주가 드리프트와 지급액 할인에 사용합니다. 입력 연수는 가장 가까운 거래일로 환산하며 지급일은 평가일과 같습니다.</p>
 </section>
 </main>
 <script>
 "use strict";
 
 const daysPerYear = 252;
-const observationInterval = 126;
-const rounds = 6;
-const lastDay = observationInterval * rounds;
+
+const schedule = document.getElementById("schedule");
+let rounds = schedule.children.length;
+
+function resizeSchedule(count) {
+  const valueAt = (i, key) => schedule.children[i].querySelector('[name="'+key+i+'"]').value;
+  while (schedule.children.length < count) {
+    const i = schedule.children.length;
+    const row = schedule.lastElementChild.cloneNode(true);
+    const previous = valueAt(i-1, "time");
+    const before = i > 1 ? valueAt(i-2, "time") : "0";
+    const next = 2 * Number(previous) - Number(before);
+    for (const key of ["time","barrier","coupon"]) {
+      const field = row.querySelector('[name="'+key+(i-1)+'"]');
+      field.name = key+i;
+      field.value = key === "time" ? (previous && before && next <= 30 ? +next.toFixed(8) : "") : valueAt(i-1,key);
+    }
+    schedule.append(row);
+  }
+  while (schedule.children.length > count) schedule.lastElementChild.remove();
+  rounds = count;
+  Array.from(schedule.children).forEach((row,i) => {
+    row.querySelector("label").firstChild.nodeValue = (i+1)+"회"+(i===count-1 ? " 만기" : "")+" 시점 (발행 후 년)";
+  });
+  document.getElementById("remove-round").disabled = count === 1;
+}
+document.getElementById("add-round").onclick = () => resizeSchedule(rounds+1);
+document.getElementById("remove-round").onclick = () => { if (rounds>1) resizeSchedule(rounds-1); };
+
 const timeStep = 1 / daysPerYear;
 const chart = document.getElementById("chart");
 const settings = document.getElementById("settings");
@@ -107,7 +139,7 @@ function correlationWeights(rhoAB, rhoAC, rhoBC) {
   return { bWeight, cWeightB, cWeightC: Math.sqrt(Math.max(0, variance)) };
 }
 
-function rateDynamics(rate, speed, sigma) {
+function rateDynamics(rate, speed, sigma, lastDay) {
   const decay = Math.exp(-speed * timeStep);
   const duration = (speed, time) => speed === 0 ? time : -Math.expm1(-speed * time) / speed;
   const shock = sigma * Math.sqrt(duration(2 * speed, timeStep));
@@ -117,22 +149,24 @@ function rateDynamics(rate, speed, sigma) {
   return { decay, shock, baseline };
 }
 
-function simulate({ seed, count, assets, rhoAB, rhoAC, rate, speed, sigma, barriers, knockIn, coupon }, weights) {
+function simulate({ seed, count, assets, rhoAB, rhoAC, rate, speed, sigma, barriers, knockIn, coupons, elapsedDay, priorKI, dates }, weights) {
   const { bWeight, cWeightB, cWeightC } = weights;
   const random = randomGenerator(seed);
   const drift = assets.map(({ dividend, volatility }) => (-dividend - volatility ** 2 / 2) * timeStep);
   const diffusion = assets.map(({ volatility }) => volatility * Math.sqrt(timeStep));
   const initial = assets.map(({ spot, reference }) => 100 * spot / reference);
+  const lastDay = dates.at(-1) - elapsedDay;
+  const observationRounds = new Map(dates.map((day, i) => [day - elapsedDay, i]));
   const sample = [initial];
   const rates = [[rate * 100]];
-  const { decay, shock, baseline } = rateDynamics(rate, speed, sigma);
-  const redemptions = barriers.map(() => ({ barrierMet: 0, noKnockIn: 0, knockInRedemption: 0 }));
+  const { decay, shock, baseline } = rateDynamics(rate, speed, sigma, lastDay);
+  const redemptions = barriers.map(() => ({ barrierMet: 0, noKnockIn: 0, knockInRedemption: 0, discountedSum: 0 }));
   let mean = 0, squaredDifference = 0, early = 0, loss = 0;
   let first;
 
   for (let path = 0; path < count; path++) {
     let [a, b, c] = initial;
-    let knockedIn = Math.min(a, b, c) <= knockIn, factor = 0, previousRate = rate, integratedRate = 0;
+    let knockedIn = priorKI || Math.min(a, b, c) <= knockIn, factor = 0, previousRate = rate, integratedRate = 0;
     for (let day = 1; day <= lastDay; day++) {
       const radius = Math.sqrt(-2 * Math.log(1 - random()));
       const angle = 2 * Math.PI * random();
@@ -159,22 +193,22 @@ function simulate({ seed, count, assets, rhoAB, rhoAC, rate, speed, sigma, barri
 
       const worst = Math.min(a, b, c);
       knockedIn ||= worst <= knockIn;
-      if (day % observationInterval !== 0) continue;
-
-      const round = day / observationInterval - 1;
+      const round = observationRounds.get(day);
+      if (round === undefined) continue;
       const meetsBarrier = worst >= barriers[round];
       const atMaturity = day === lastDay;
       if (!meetsBarrier && !atMaturity) continue;
 
-      const years = day / daysPerYear;
+      const years = (elapsedDay + day) / daysPerYear;
       const knockInRedemption = atMaturity && !meetsBarrier && knockedIn;
       const principalLoss = knockInRedemption && worst < 100;
-      const payment = knockInRedemption ? Math.min(worst, 100) : 100 * (1 + coupon * years);
+      const payment = knockInRedemption ? Math.min(worst, 100) : 100 * (1 + coupons[round] * years);
       const outcome = meetsBarrier ? "barrierMet" : knockInRedemption ? "knockInRedemption" : "noKnockIn";
       redemptions[round][outcome]++;
       early += Number(!atMaturity);
       loss += Number(principalLoss);
       const discounted = payment * Math.exp(-integratedRate);
+      redemptions[round].discountedSum += discounted;
       const delta = discounted - mean;
       mean += delta / (path + 1);
       squaredDifference += delta * (discounted - mean);
@@ -182,7 +216,7 @@ function simulate({ seed, count, assets, rhoAB, rhoAC, rate, speed, sigma, barri
       break;
     }
   }
-  return { mean, standardError: Math.sqrt(squaredDifference / (count - 1) / count), early, loss, redemptions, sample, rates, first };
+  return { mean, lastDay, elapsedDay, standardError: Math.sqrt(squaredDifference / (count - 1) / count), early, loss, redemptions, sample, rates, first };
 }
 
 function draw(chart, sample, colors, marker) {
@@ -200,7 +234,7 @@ function draw(chart, sample, colors, marker) {
   const minimum = isRate ? Math.floor(Math.min(...values) * 2) / 2 - 0.25 : 0;
   const maximum = isRate ? Math.ceil(Math.max(...values) * 2) / 2 + 0.25
     : Math.ceil(Math.max(100, marker, ...values) / 25) * 25;
-  const x = day => left + day / lastDay * (right - left);
+  const x = day => left + day / latest.lastDay * (right - left);
   const y = price => bottom - (price - minimum) / (maximum - minimum) * (bottom - top);
 
   ctx.font = "13px system-ui";
@@ -214,9 +248,10 @@ function draw(chart, sample, colors, marker) {
     ctx.lineTo(right, y(price));
     ctx.stroke();
   }
-  for (let year = 0; year <= 3; year++) {
+  for (let tick = 0; tick <= 3; tick++) {
     ctx.textAlign = "center";
-    ctx.fillText(year + "년", x(year * daysPerYear), height - 7);
+    const day = tick * latest.lastDay / 3;
+    ctx.fillText(((latest.elapsedDay + day) / daysPerYear).toFixed(2), x(day), height - 7);
   }
 
   if (!isRate) {
@@ -241,15 +276,16 @@ function draw(chart, sample, colors, marker) {
   });
 }
 
-function renderRedemptions(redemptions, count, barriers) {
+function renderRedemptions(redemptions, count, barriers, dates, elapsedDay) {
   const rows = document.createDocumentFragment();
   let remaining = count;
   redemptions.forEach(({ barrierMet, noKnockIn, knockInRedemption }, round) => {
     const row = document.createElement("tr");
     const heading = document.createElement("th");
     heading.scope = "row";
-    const months = (round + 1) * 6;
-    heading.textContent = round === barriers.length - 1 ? months + "개월 (만기)" : months + "개월";
+    if (dates[round] <= elapsedDay) return;
+    const term = (dates[round] / daysPerYear).toFixed(3) + "년";
+    heading.textContent = round === barriers.length - 1 ? term + " (만기)" : term;
     row.append(heading);
 
     const redeemed = barrierMet + noKnockIn + knockInRedemption;
@@ -261,7 +297,8 @@ function renderRedemptions(redemptions, count, barriers) {
       round === barriers.length - 1 ? formatCount(noKnockIn) : "—",
       round === barriers.length - 1 ? formatCount(knockInRedemption) : "—",
       (100 * redeemed / count).toFixed(1) + "%",
-      formatCount(remaining - redeemed)
+      formatCount(remaining - redeemed),
+      (redemptions[round].discountedSum / count).toFixed(3)
     ];
     for (const value of values) {
       const cell = document.createElement("td");
@@ -318,14 +355,20 @@ function run() {
   const input = {
     seed: value("seed"), count: value("count"),
     rate: value("rate") / 100, speed: value("speed"), sigma: value("sigma") / 100,
-    coupon: value("coupon") / 100, knockIn: value("knockIn"),
+    coupons: Array.from({ length: rounds }, (_, i) => value("coupon" + i) / 100), knockIn: value("knockIn"),
     rhoAB: value("rhoAB"), rhoAC: value("rhoAC"), rhoBC: value("rhoBC"),
+    elapsedDay: Math.round(value("elapsed") * daysPerYear), priorKI: Boolean(value("pastKI")),
+    dates: Array.from({ length: rounds }, (_, i) => Math.round(value("time" + i) * daysPerYear)),
     barriers: Array.from({ length: rounds }, (_, i) => value("barrier" + i)),
     assets: [1, 2, 3].map(i => ({
       reference: value("reference" + i), spot: value("spot" + i),
       dividend: value("dividend" + i) / 100, volatility: value("vol" + i) / 100
     }))
   };
+  if (input.dates.some((day, i) => day <= (i ? input.dates[i - 1] : 0)) || input.elapsedDay >= input.dates.at(-1)) {
+    status.textContent = "회차별 시점은 거래일 기준으로 증가해야 하며 평가일은 만기 전이어야 합니다. 마지막 계산 결과를 유지합니다.";
+    return;
+  }
   const weights = correlationWeights(input.rhoAB, input.rhoAC, input.rhoBC);
   if (!weights) {
     status.textContent = "입력한 세 상관계수로 유효한 상관행렬을 만들 수 없습니다. 조합을 확인해 주세요. 화면의 결과는 마지막으로 완료한 계산입니다.";
@@ -344,7 +387,7 @@ function run() {
       const outcome = principalLoss ? "손실 상환" : atMaturity ? "만기 상환" : "조기상환";
       document.getElementById("path-summary").textContent =
         years + "년 차 " + outcome + " · 지급액 " + payment.toFixed(2) + " · 낙인 " + (knockedIn ? "발생" : "미발생");
-      renderRedemptions(latest.redemptions, input.count, input.barriers);
+      renderRedemptions(latest.redemptions, input.count, input.barriers, input.dates, input.elapsedDay);
       latestKnockIn = input.knockIn;
       drawCharts();
       status.textContent = "시드 " + input.seed + " · " + input.count.toLocaleString("ko-KR") + "개 경로 계산 완료";
@@ -364,6 +407,197 @@ settings.addEventListener("submit", event => {
 stockTab.addEventListener("click", () => showTab(stockPanel));
 rateTab.addEventListener("click", () => showTab(ratePanel));
 model.addEventListener("change", updateModel);
+
+const mappingMessage = document.getElementById("mapping-status");
+const sheetLayouts = (count = rounds) => [
+  ["공통정보", ["시드","경로 수","낙인 기준(%)","발행 후 경과(년)","과거 낙인(0 또는 1)"], [["seed","count","knockIn","elapsed","pastKI"]]],
+  ["기초자산", ["자산번호","최초기준가격","평가일 주가","연 변동성(%)","배당수익률(%)"], [1,2,3].map(i => [i,"reference"+i,"spot"+i,"vol"+i,"dividend"+i])],
+  ["상관계수", ["1–2","1–3","2–3"], [["rhoAB","rhoAC","rhoBC"]]],
+  ["상환일정", ["회차","발행 후 시점(년)","상환기준(%)","연 쿠폰(%)"], Array.from({length:count}, (_,i) => [i+1,"time"+i,"barrier"+i,"coupon"+i])],
+  ["금리", ["모형(flat 또는 hw)","초기 금리(%)","평균회귀 속도","금리 변동성(%p)"], [["model","rate","speed","sigma"]]]
+];
+const fieldFor = key => settings.elements.namedItem(key);
+function fillMissing(values) {
+  const get = key => values.has(key) ? values.get(key) : fieldFor(key).value;
+  let filled = 0;
+  function fill(key, value) {
+    if (values.get(key) === "" && value !== "" && Number.isFinite(Number(value))) {
+      values.set(key, String(value));
+      filled++;
+    }
+  }
+  if (Number(get("elapsed") || fieldFor("elapsed").value) === 0) {
+    for (let i=1; i<=3; i++) fill("spot"+i, get("reference"+i));
+  }
+  for (let i=1; i<rounds; i++) {
+    for (const key of ["coupon","barrier"]) fill(key+i, get(key+(i-1)));
+    const previous = get("time"+(i-1));
+    const before = i === 1 ? "0" : get("time"+(i-2));
+    if (previous !== "" && before !== "") fill("time"+i, +(2*Number(previous)-Number(before)).toFixed(8));
+  }
+  return filled;
+}
+function applyMapped(values) {
+  const filled = fillMissing(values);
+  const edits = [...values].filter(([, value]) => value !== "");
+  for (const [name,value] of edits) {
+    const test = fieldFor(name).cloneNode(true);
+    test.disabled = false;
+    test.value = value;
+    if (!test.value || !test.checkValidity()) throw Error(name+" 입력값을 확인하세요.");
+  }
+  const merged = name => Number(values.get(name) || fieldFor(name).value);
+  if (!correlationWeights(merged("rhoAB"),merged("rhoAC"),merged("rhoBC"))) throw Error("상관계수 조합을 확인하세요.");
+  const days = Array.from({length:rounds},(_,i)=>Math.round(merged("time"+i)*daysPerYear));
+  if (days.some((day,i)=>day <= (i ? days[i-1] : 0)) || Math.round(merged("elapsed")*daysPerYear)>=days.at(-1)) throw Error("회차별 시점과 평가일을 확인하세요.");
+  for (const [name,value] of edits) fieldFor(name).value = value;
+  updateModel();
+  mappingMessage.textContent = "입력 반영 완료 · 자동 채움 "+filled+"개. 시뮬레이션 실행을 눌러 평가하세요.";
+}
+document.getElementById("fill-blanks").onclick = () => {
+  const blanks = new Map([...settings.elements].filter(f=>f.name && f.value==="").map(f=>[f.name,""]));
+  try { applyMapped(blanks); } catch(error) { mappingMessage.textContent=error.message; }
+};
+const escapeXml = text => String(text).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
+document.getElementById("export-book").onclick = () => {
+  const sheets = sheetLayouts().map(([name,headers,rows])=>{
+    const data = [headers,...rows.map(row=>row.map(key=>typeof key==="number" ? key : fieldFor(key).value))];
+    const xmlRows = data.map(row=>"<Row>"+row.map(value=>{
+      const type = value!=="" && Number.isFinite(Number(value)) ? "Number" : "String";
+      return '<Cell><Data ss:Type="'+type+'">'+escapeXml(value)+'</Data></Cell>';
+    }).join("")+"</Row>").join("");
+    return '<Worksheet ss:Name="'+name+'"><Table>'+xmlRows+'</Table></Worksheet>';
+  });
+  const ns="urn:schemas-microsoft-com:office:spreadsheet";
+  const body='<?xml version="1.0" encoding="UTF-8"?><?mso-application progid="Excel.Sheet"?><Workbook xmlns="'+ns+'" xmlns:ss="'+ns+'">'+sheets.join("")+'</Workbook>';
+  const link=document.createElement("a");
+  link.href=URL.createObjectURL(new Blob([body],{type:"application/xml"}));
+  link.download="ELS-입력양식.xml";
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+};
+const nodes=(parent,tag)=>Array.from(parent.getElementsByTagNameNS("*",tag));
+function parseXml(text) {
+  const doc=new DOMParser().parseFromString(text,"application/xml");
+  if (nodes(doc,"parsererror").length) throw Error("엑셀 XML 형식을 확인하세요.");
+  return doc;
+}
+function readXmlSheets(doc) {
+  const sheets=new Map();
+  for(const sheet of nodes(doc,"Worksheet")) {
+    const rows=[];
+    for(const row of nodes(sheet,"Row")) {
+      const cells=[];
+      for(const cell of nodes(row,"Cell")) {
+        const index=Number(cell.getAttributeNS("urn:schemas-microsoft-com:office:spreadsheet","Index"));
+        if(index) cells.length=index-1;
+        cells.push(nodes(cell,"Data")[0]?.textContent.trim() || "");
+      }
+      rows.push(cells);
+    }
+    sheets.set(sheet.getAttributeNS("urn:schemas-microsoft-com:office:spreadsheet","Name"),rows);
+  }
+  return sheets;
+}
+// XLSX 중앙 디렉터리에서 통합문서와 지정 시트 XML만 읽습니다.
+async function readXlsx(buffer) {
+  const view=new DataView(buffer), bytes=new Uint8Array(buffer), decoder=new TextDecoder();
+  const u16=i=>view.getUint16(i,true), u32=i=>view.getUint32(i,true);
+  let end=bytes.length-22;
+  while(end>=0 && end>=bytes.length-65557 && u32(end)!==0x06054b50) end--;
+  if(end<0 || u32(end)!==0x06054b50) throw Error("XLSX 파일 형식을 확인하세요.");
+  const entries=new Map();
+  let pos=u32(end+16);
+  for(let i=0;i<u16(end+10);i++){
+    if(u32(pos)!==0x02014b50) throw Error("손상된 XLSX입니다.");
+    const n=u16(pos+28);
+    entries.set(decoder.decode(bytes.subarray(pos+46,pos+46+n)),pos);
+    pos+=46+n+u16(pos+30)+u16(pos+32);
+  }
+  async function xml(path){
+    const p=entries.get(path);
+    if(p===undefined || u32(p+24)>4000000) throw Error("양식 크기 또는 시트 연결을 확인하세요.");
+    const offset=u32(p+42), start=offset+30+u16(offset+26)+u16(offset+28);
+    const blob=new Blob([bytes.subarray(start,start+u32(p+20))]);
+    const method=u16(p+10);
+    if(method!==0 && method!==8) throw Error("지원하지 않는 XLSX 압축입니다.");
+    const stream=method===8 ? blob.stream().pipeThrough(new DecompressionStream("deflate-raw")) : blob.stream();
+    const reader=stream.getReader(), parts=[]; let length=0;
+    for(;;){const {done,value}=await reader.read(); if(done) break; length+=value.length;
+      if(length>4000000){await reader.cancel(); throw Error("시트 크기 제한을 초과했습니다.");} parts.push(value);}
+    return parseXml(await new Blob(parts).text());
+  }
+  const book=await xml("xl/workbook.xml"), rel=await xml("xl/_rels/workbook.xml.rels");
+  const relationships=nodes(rel,"Relationship");
+  const pathFor=r=>new URL(r.getAttribute("Target"),"https://workbook.invalid/xl/workbook.xml").pathname.slice(1);
+  const shared=relationships.find(r=>r.getAttribute("Type").endsWith("/sharedStrings"));
+  const strings=shared ? nodes(await xml(pathFor(shared)),"si").map(si=>nodes(si,"t").map(t=>t.textContent).join("")) : [];
+  const sheets=new Map();
+  for(const sheet of nodes(book,"sheet")){
+    const name=sheet.getAttribute("name");
+    if(!sheetLayouts().some(([key])=>key===name)) continue;
+    const id=Array.from(sheet.attributes).find(a=>a.localName==="id")?.value;
+    const target=relationships.find(r=>r.getAttribute("Id")===id);
+    if(!target) throw Error("시트 연결을 확인하세요.");
+    const doc=await xml(pathFor(target));
+    sheets.set(name,nodes(doc,"row").map(row=>{
+      const cells=[];
+      for(const c of nodes(row,"c")){
+        const letters=c.getAttribute("r").match(/^[A-Z]+/)[0];
+        const col=[...letters].reduce((n,ch)=>26*n+ch.charCodeAt(0)-64,0)-1;
+        const v=nodes(c,"v")[0]?.textContent ?? "";
+        if(nodes(c,"f").length && v==="") throw Error(name+" 시트의 수식을 Excel에서 계산한 뒤 저장하세요.");
+        const type=c.getAttribute("t");
+        cells[col]=(type==="s" ? strings[Number(v)] : type==="inlineStr" ? nodes(c,"t").map(t=>t.textContent).join("") : v)?.trim() ?? "";
+      }
+      return cells;
+    }));
+  }
+  return sheets;
+}
+function mapSheets(sheets, count){
+  const values=new Map();
+  for(const [name,headers,layout] of sheetLayouts(count)){
+    if(!sheets.has(name)) continue;
+    const [header,...rows]=sheets.get(name).filter(row=>row.some(v=>v!==""));
+    const cols=headers.map(label=>header?.indexOf(label) ?? -1);
+    if(cols.includes(-1)) throw Error(name+" 시트의 열 제목을 확인하세요.");
+    const seen=new Set();
+    for(const row of rows){
+      const numbered=typeof layout[0][0]==="number";
+      const index=numbered ? Number(row[cols[0]])-1 : 0;
+      if(!layout[index] || seen.has(index)) throw Error(name+" 시트의 행 번호 또는 중복 행을 확인하세요.");
+      seen.add(index);
+      layout[index].forEach((key,i)=>{if(typeof key==="string") values.set(key,row[cols[i]] ?? "");});
+    }
+  }
+  if(!values.size) throw Error("매핑 가능한 시트와 데이터가 없습니다.");
+  return values;
+}
+document.getElementById("import-book").onchange=async event=>{
+  const input=event.target, file=input.files[0];
+  if(!file) return;
+  try {
+    if(file.size>8000000) throw Error("8MB 이하의 입력 양식을 사용하세요.");
+    const sheets=file.name.toLowerCase().endsWith(".xlsx") ? await readXlsx(await file.arrayBuffer()) : readXmlSheets(parseXml(await file.text()));
+    const rows = sheets.get("상환일정")?.filter(row=>row.some(v=>v!==""));
+    const count = rows ? rows.length-1 : rounds;
+    if (count < 1 || count > 30 * daysPerYear) throw Error("상환일정의 회차 수를 확인하세요.");
+    const mapped = mapSheets(sheets, count);
+    const previousCount = rounds;
+    const previous = Array.from(schedule.querySelectorAll("input"), field=>[field.name,field.value]);
+    try {
+      resizeSchedule(count);
+      applyMapped(mapped);
+    } catch(error) {
+      resizeSchedule(previousCount);
+      for(const [name,value] of previous) fieldFor(name).value=value;
+      throw error;
+    }
+  } catch(error){mappingMessage.textContent="불러오기 실패 · "+error.message;}
+  finally{input.value="";}
+};
+
 window.addEventListener("resize", drawCharts);
 updateModel();
 run();

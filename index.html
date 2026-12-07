@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ELS 주가 경로 시뮬레이터</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#091423;color:#e9f1fc;font:16px/1.55 system-ui,sans-serif}main{max-width:1080px;margin:auto;padding:40px 20px}h1{font-size:clamp(26px,5vw,42px);margin:0}h2{margin:0 0 12px;font-size:21px}p{margin:8px 0;color:#b2c2d7}.panel{background:#112136;border:1px solid #2b415e;border-radius:14px;padding:20px;margin-top:18px}.grid,form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;align-items:end}label{display:grid;gap:5px}input,button{font:inherit;width:100%;border-radius:8px;padding:9px 10px;border:1px solid #57718e}input{background:#0a192a;color:#fff}button{background:#67edcb;color:#09251f;font-weight:700;cursor:pointer}button:disabled{opacity:.65}output{display:block;color:#67edcb;font-size:25px;font-weight:700}.asset-a{color:#67edcb}.asset-b{color:#8cb5ff}.asset-c{color:#f2aaff}canvas{display:block;width:100%;height:300px}#status{min-height:1.55em}
+.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{padding:9px 12px;text-align:right;border-bottom:1px solid #2b415e}th:first-child{text-align:left}thead{color:#b2c2d7}
+</style>
+<main>
+<h1>ELS 주가 경로 시뮬레이터</h1>
+<p>시드와 입력 조건이 같으면 동일한 주가 경로와 평가 결과를 얻습니다.</p>
+<section class="panel">
+<form id="settings">
+<label>시드 번호<input name="seed" type="number" min="0" max="4294967295" value="42" required></label>
+<label>경로 수<input name="count" type="number" min="100" max="20000" value="10000" required></label>
+<label>연 무위험이자율 (%)<input name="rate" type="number" min="-20" max="100" step="0.01" value="3" required></label>
+<label>A 연 변동성 (%)<input name="volA" type="number" min="0" max="200" step="0.1" value="25" required></label>
+<label>B 연 변동성 (%)<input name="volB" type="number" min="0" max="200" step="0.1" value="30" required></label>
+<label>C 연 변동성 (%)<input name="volC" type="number" min="0" max="200" step="0.1" value="35" required></label>
+<label>A–B 상관계수<input name="rhoAB" type="number" min="-1" max="1" step="0.01" value="0.6" required></label>
+<label>A–C 상관계수<input name="rhoAC" type="number" min="-1" max="1" step="0.01" value="0.5" required></label>
+<label>B–C 상관계수<input name="rhoBC" type="number" min="-1" max="1" step="0.01" value="0.5" required></label>
+<button type="submit">시뮬레이션 실행</button>
+</form>
+<p id="status" role="status"></p>
+</section>
+<section class="panel grid" aria-label="평가 결과">
+<div>원금 100당 평가액<output id="price"></output></div>
+<div>추정 표준오차<output id="error"></output></div>
+<div>조기상환 비율<output id="early"></output></div>
+<div>원금손실 상환 비율<output id="loss"></output></div>
+</section>
+<section class="panel">
+<h2 id="redemption-heading">회차별 상환 판정</h2>
+<p>직전 회차까지 미상환된 경로만 평가합니다. 상환 비중은 전체 시뮬레이션 경로 대비입니다.</p>
+<div class="table-wrap">
+<table aria-labelledby="redemption-heading">
+<thead><tr><th scope="col">평가 시점</th><th scope="col">상환 기준</th><th scope="col">평가 대상</th><th scope="col">기준 충족 상환</th><th scope="col">낙인 없이 만기 상환</th><th scope="col">만기 손실 상환</th><th scope="col">상환 비중</th><th scope="col">평가 후 미상환</th></tr></thead>
+<tbody id="redemptions"></tbody>
+</table>
+</div>
+</section>
+<section class="panel">
+<h2>첫 번째 모의 경로</h2>
+<p><span class="asset-a">기초자산 A</span> · <span class="asset-b">기초자산 B</span> · <span class="asset-c">기초자산 C</span> · 점선은 낙인 기준 55%</p>
+<canvas id="chart" role="img" aria-label="경과 연수에 따른 세 기초자산의 최초기준가격 대비 비율"></canvas>
+<p id="path-summary"></p>
+</section>
+<section class="panel">
+<h2>예시 계약과 평가 가정</h2>
+<p>최초기준가격과 시작 주가는 세 자산 모두 100입니다. 3년 만기, 6개월마다 최저 가격 비율을 90% · 90% · 85% · 85% · 80% · 75%와 차례로 비교합니다. 기준 충족 시 원금과 연 8% 단리 쿠폰을 지급합니다.</p>
+<p>만기 기준을 밑돌아도 보유 중 일별 종가 기준으로 55% 이하 낙인이 없으면 원금과 쿠폰을 지급합니다. 낙인이 있고 만기 기준 미달이면 원금에 최저 가격 비율을 곱해 지급합니다.</p>
+<p>위험중립 상관 GBM을 적용합니다. 입력한 연속복리 무위험이자율은 주가 드리프트(금리 − 배당수익률)와 지급액 할인에 모두 사용합니다. 배당수익률 A 1%·B 2%·C 1.5%, 연 252거래일을 적용합니다. 지급일은 평가일과 같다고 가정합니다.</p>
+</section>
+</main>
+<script>
+"use strict";
+
+const daysPerYear = 252;
+const observationInterval = 126;
+const barriers = [90, 90, 85, 85, 80, 75];
+const knockInBarrier = 55;
+const chart = document.getElementById("chart");
+const settings = document.getElementById("settings");
+const status = document.getElementById("status");
+
+function randomGenerator(seed) {
+  return () => {
+    seed = (seed + 0x6D2B79F5) >>> 0;
+    let value = Math.imul(seed ^ (seed >>> 15), seed | 1);
+    value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
+    return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function correlationWeights(rhoAB, rhoAC, rhoBC) {
+  const tolerance = 1e-12;
+  const bWeight = Math.sqrt((1 - rhoAB) * (1 + rhoAB));
+  const residual = rhoBC - rhoAB * rhoAC;
+  // A와 B가 완전상관이면 B에 독립 충격이 없으므로 잔차는 0이어야 합니다.
+  const cWeightB = bWeight === 0 ? 0 : residual / bWeight;
+  const variance = 1 - rhoAC ** 2 - cWeightB ** 2;
+  if ((bWeight === 0 && Math.abs(residual) > tolerance) || variance < -tolerance) {
+    return null;
+  }
+  return { bWeight, cWeightB, cWeightC: Math.sqrt(Math.max(0, variance)) };
+}
+
+function simulate({ seed, count, volA, volB, volC, rhoAB, rhoAC, rate }, weights) {
+  const { bWeight, cWeightB, cWeightC } = weights;
+  const random = randomGenerator(seed);
+  const driftA = (rate - 0.01 - volA ** 2 / 2) / daysPerYear;
+  const driftB = (rate - 0.02 - volB ** 2 / 2) / daysPerYear;
+  const diffusionA = volA / Math.sqrt(daysPerYear);
+  const diffusionB = volB / Math.sqrt(daysPerYear);
+  const driftC = (rate - 0.015 - volC ** 2 / 2) / daysPerYear;
+  const diffusionC = volC / Math.sqrt(daysPerYear);
+  const lastDay = observationInterval * barriers.length;
+  const sample = [[100, 100, 100]];
+  const redemptions = barriers.map(() => ({ barrierMet: 0, noKnockIn: 0, principalLoss: 0 }));
+  let mean = 0, squaredDifference = 0, early = 0, loss = 0;
+  let first;
+
+  for (let path = 0; path < count; path++) {
+    let a = 100, b = 100, c = 100, knockedIn = false;
+    for (let day = 1; day <= lastDay; day++) {
+      const radius = Math.sqrt(-2 * Math.log(1 - random()));
+      const angle = 2 * Math.PI * random();
+      const independentA = radius * Math.cos(angle);
+      const independentB = radius * Math.sin(angle);
+      const independentC = Math.sqrt(-2 * Math.log(1 - random())) * Math.cos(2 * Math.PI * random());
+      const zA = independentA;
+      const zB = rhoAB * independentA + bWeight * independentB;
+      const zC = rhoAC * independentA + cWeightB * independentB + cWeightC * independentC;
+      a *= Math.exp(driftA + diffusionA * zA);
+      b *= Math.exp(driftB + diffusionB * zB);
+      c *= Math.exp(driftC + diffusionC * zC);
+      if (path === 0) sample.push([a, b, c]);
+
+      const worst = Math.min(a, b, c);
+      knockedIn ||= worst <= knockInBarrier;
+      if (day % observationInterval !== 0) continue;
+
+      const round = day / observationInterval - 1;
+      const meetsBarrier = worst >= barriers[round];
+      const atMaturity = day === lastDay;
+      if (!meetsBarrier && !atMaturity) continue;
+
+      const years = day / daysPerYear;
+      const principalLoss = atMaturity && !meetsBarrier && knockedIn;
+      const payment = principalLoss ? worst : 100 * (1 + 0.08 * years);
+      const outcome = meetsBarrier ? "barrierMet" : principalLoss ? "principalLoss" : "noKnockIn";
+      redemptions[round][outcome]++;
+      early += Number(!atMaturity);
+      loss += Number(principalLoss);
+      const discounted = payment * Math.exp(-rate * years);
+      const delta = discounted - mean;
+      mean += delta / (path + 1);
+      squaredDifference += delta * (discounted - mean);
+      if (path === 0) first = { years, payment, knockedIn, atMaturity, principalLoss };
+      break;
+    }
+  }
+  return { mean, standardError: Math.sqrt(squaredDifference / (count - 1) / count), early, loss, redemptions, sample, first };
+}
+
+function draw(sample) {
+  const width = chart.clientWidth;
+  const height = chart.clientHeight;
+  const scale = window.devicePixelRatio || 1;
+  chart.width = Math.round(width * scale);
+  chart.height = Math.round(height * scale);
+  const ctx = chart.getContext("2d");
+  ctx.scale(scale, scale);
+  const left = 54, right = width - 14, top = 16, bottom = height - 32;
+  const maximum = Math.ceil(Math.max(100, ...sample.flat()) / 25) * 25;
+  const x = day => left + day / (observationInterval * barriers.length) * (right - left);
+  const y = price => bottom - price / maximum * (bottom - top);
+
+  ctx.font = "13px system-ui";
+  ctx.fillStyle = "#b2c2d7";
+  for (let tick = 0; tick <= 4; tick++) {
+    const price = maximum * tick / 4;
+    ctx.fillText(Math.round(price) + "%", 2, y(price) + 4);
+    ctx.strokeStyle = "#2b415e";
+    ctx.beginPath();
+    ctx.moveTo(left, y(price));
+    ctx.lineTo(right, y(price));
+    ctx.stroke();
+  }
+  for (let year = 0; year <= 3; year++) {
+    ctx.textAlign = "center";
+    ctx.fillText(year + "년", x(year * daysPerYear), height - 7);
+  }
+
+  ctx.strokeStyle = "#ffba83";
+  ctx.setLineDash([5, 5]);
+  ctx.beginPath();
+  ctx.moveTo(left, y(knockInBarrier));
+  ctx.lineTo(right, y(knockInBarrier));
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  ["#67edcb", "#8cb5ff", "#f2aaff"].forEach((color, asset) => {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    sample.forEach((prices, day) => {
+      if (day === 0) ctx.moveTo(x(day), y(prices[asset]));
+      else ctx.lineTo(x(day), y(prices[asset]));
+    });
+    ctx.stroke();
+  });
+}
+
+function renderRedemptions(redemptions, count) {
+  const rows = document.createDocumentFragment();
+  let remaining = count;
+  redemptions.forEach(({ barrierMet, noKnockIn, principalLoss }, round) => {
+    const row = document.createElement("tr");
+    const heading = document.createElement("th");
+    heading.scope = "row";
+    const months = (round + 1) * 6;
+    heading.textContent = round === barriers.length - 1 ? months + "개월 (만기)" : months + "개월";
+    row.append(heading);
+
+    const redeemed = barrierMet + noKnockIn + principalLoss;
+    const formatCount = value => value.toLocaleString("ko-KR") + "건";
+    const values = [
+      barriers[round] + "%",
+      formatCount(remaining),
+      formatCount(barrierMet),
+      round === barriers.length - 1 ? formatCount(noKnockIn) : "—",
+      round === barriers.length - 1 ? formatCount(principalLoss) : "—",
+      (100 * redeemed / count).toFixed(1) + "%",
+      formatCount(remaining - redeemed)
+    ];
+    for (const value of values) {
+      const cell = document.createElement("td");
+      cell.textContent = value;
+      row.append(cell);
+    }
+    rows.append(row);
+    remaining -= redeemed;
+  });
+  document.getElementById("redemptions").replaceChildren(rows);
+}
+
+let latest;
+function run() {
+  const input = Object.fromEntries([...new FormData(settings)].map(([key, value]) => [key, Number(value)]));
+  input.volA /= 100;
+  input.volB /= 100;
+  input.volC /= 100;
+  input.rate /= 100;
+  const weights = correlationWeights(input.rhoAB, input.rhoAC, input.rhoBC);
+  if (!weights) {
+    status.textContent = "입력한 세 상관계수로 유효한 상관행렬을 만들 수 없습니다. 조합을 확인해 주세요. 화면의 결과는 마지막으로 완료한 계산입니다.";
+    return;
+  }
+  const button = settings.querySelector("button");
+  button.disabled = true;
+  status.textContent = "계산 중…";
+  setTimeout(() => {
+    try {
+      latest = simulate(input, weights);
+      document.getElementById("price").textContent = latest.mean.toFixed(2);
+      document.getElementById("error").textContent = latest.standardError.toFixed(3);
+      document.getElementById("early").textContent = (100 * latest.early / input.count).toFixed(1) + "%";
+      document.getElementById("loss").textContent = (100 * latest.loss / input.count).toFixed(1) + "%";
+      const { years, payment, knockedIn, atMaturity, principalLoss } = latest.first;
+      const outcome = principalLoss ? "손실 상환" : atMaturity ? "만기 상환" : "조기상환";
+      document.getElementById("path-summary").textContent =
+        years + "년 차 " + outcome + " · 지급액 " + payment.toFixed(2) + " · 낙인 " + (knockedIn ? "발생" : "미발생");
+      renderRedemptions(latest.redemptions, input.count);
+      draw(latest.sample);
+      status.textContent = "시드 " + input.seed + " · " + input.count.toLocaleString("ko-KR") + "개 경로 계산 완료";
+    } catch (error) {
+      status.textContent = "계산 중 오류가 발생했습니다.";
+      console.error(error);
+    } finally {
+      button.disabled = false;
+    }
+  }, 25);
+}
+
+settings.addEventListener("submit", event => {
+  event.preventDefault();
+  if (!settings.querySelector("button").disabled) run();
+});
+window.addEventListener("resize", () => { if (latest) draw(latest.sample); });
+run();
+</script>
+</html>

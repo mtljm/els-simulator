@@ -7,6 +7,11 @@
 *{box-sizing:border-box}body{margin:0;background:#091423;color:#e9f1fc;font:16px/1.55 system-ui,sans-serif}main{max-width:1080px;margin:auto;padding:40px 20px}h1{font-size:clamp(26px,5vw,42px);margin:0}h2{margin:0 0 12px;font-size:21px}p{margin:8px 0;color:#b2c2d7}.panel{background:#112136;border:1px solid #2b415e;border-radius:14px;padding:20px;margin-top:18px}.grid,form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;align-items:end}label{display:grid;gap:5px}input,button{font:inherit;width:100%;border-radius:8px;padding:9px 10px;border:1px solid #57718e}input{background:#0a192a;color:#fff}button{background:#67edcb;color:#09251f;font-weight:700;cursor:pointer}button:disabled{opacity:.65}output{display:block;color:#67edcb;font-size:25px;font-weight:700}.asset-a{color:#67edcb}.asset-b{color:#8cb5ff}.asset-c{color:#f2aaff}canvas{display:block;width:100%;height:300px}#status{min-height:1.55em}
 .table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{padding:9px 12px;text-align:right;border-bottom:1px solid #2b415e}th:first-child{text-align:left}thead{color:#b2c2d7}
 [hidden]{display:none!important}.settings-form{display:block}.settings-form button[type=submit]{margin-top:14px;width:auto}.tabs{display:flex;gap:8px;margin-bottom:14px}.tabs button{width:auto;background:#0a192a;color:#e9f1fc}.tabs button[aria-pressed=true]{background:#67edcb;color:#09251f}.inputs td{min-width:130px}.inputs label{white-space:normal;text-align:left}select{font:inherit;padding:9px;background:#0a192a;color:white;border:1px solid #57718e;border-radius:8px}#barrier-inputs{margin-top:10px}#rate-chart{margin-top:12px}
+.missing-inputs{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;background:#331b2a;border:1px solid #ee7187;border-radius:9px;padding:9px 12px;margin:12px 0}
+.missing-inputs p{margin:0;color:#ffd5dc}
+.missing-inputs button{width:auto;background:#ffd5dc;color:#491728}
+.settings-form :is(input,select)[aria-invalid="true"]{border-color:#ff8297;background:#361b2a;color:#fff2f5}
+.settings-form :is(input,select)[aria-invalid="true"]:focus{outline:2px solid #ffb0be;outline-offset:2px}
 </style>
 <main>
 <h1>금리·주식 통합 ELS 시뮬레이터</h1>
@@ -14,11 +19,14 @@
 <p>시드와 입력 조건이 같으면 동일한 주가 경로와 평가 결과를 얻습니다.</p>
 <section class="panel">
 <details><summary>엑셀 입력 및 자동 채우기</summary>
-<p>현재 입력값을 엑셀 양식으로 내려받아 수정한 뒤 XML 또는 XLSX로 불러오세요. 시트명과 열 제목을 유지하고, % 열에는 8%를 숫자 8로 입력하세요.</p>
+<p>현재 입력값을 엑셀 양식으로 내려받아 수정한 뒤 XML 또는 XLSX로 불러오세요. 시트명과 포함한 열의 제목을 유지하고, % 열에는 8%를 숫자 8로 입력하세요. 불러온 값은 즉시 반영되며, 파일에 빠진 항목은 빨간색 빈칸에 직접 입력할 수 있습니다.</p>
 <div class="grid"><button id="export-book" type="button">현재 값으로 엑셀 양식 받기</button><label>엑셀 파일 불러오기<input id="import-book" type="file" accept=".xml,.xlsx"></label></div>
-<p>자동 채우기는 빈 셀에만 적용됩니다. 발행일에는 평가일 주가를 최초기준가격으로, 2회차 이후 쿠폰과 상환기준은 직전 값으로 채웁니다. 평가시점은 직전 간격을 연장하며 첫 간격은 1회 시점을 사용합니다. 그 밖의 빈 셀은 현재 화면값을 유지합니다.</p>
+<p>자동 채우기는 빈 셀에만 적용됩니다. 발행일에는 평가일 주가를 최초기준가격으로, 2회차 이후 쿠폰과 상환기준은 직전 값으로 채웁니다. 평가시점은 직전 간격을 연장하며 첫 간격은 1회 시점을 사용합니다. 버튼을 누르면 이 규칙에 해당하는 화면 빈칸만 채웁니다.</p>
 <button type="button" id="fill-blanks">화면의 빈칸 자동 채우기</button><p id="mapping-status" role="status"></p></details>
 <form id="settings" class="settings-form" novalidate>
+<div id="missing-inputs" class="missing-inputs" hidden>
+<p id="missing-count" role="status"></p><button type="button" id="jump-missing">확인할 입력칸으로 이동</button>
+</div>
 <div class="tabs" role="group" aria-label="입력 화면">
 <button type="button" id="stock-tab" aria-controls="stock-panel" aria-pressed="true">주식</button>
 <button type="button" id="rate-tab" aria-controls="rate-panel" aria-pressed="false">금리</button>
@@ -32,12 +40,12 @@
 </tbody></table></div>
 <h2>주가 상관계수</h2>
 <div class="grid"><label>1–2 상관계수<input name="rhoAB" type="number" min="-1" max="1" step="0.01" value="0.6" required></label><label>1–3 상관계수<input name="rhoAC" type="number" min="-1" max="1" step="0.01" value="0.5" required></label><label>2–3 상관계수<input name="rhoBC" type="number" min="-1" max="1" step="0.01" value="0.5" required></label></div>
-<div class="grid"><label>발행 후 경과기간 (년)<input name="elapsed" type="number" min="0" max="30" step="any" value="0" required></label><label>평가일 이전 낙인<select name="pastKI"><option value="0">미발생</option><option value="1">발생</option></select></label></div><p>평가일 현재 살아 있는 계약을 대상으로 합니다. 평가일 당일까지의 상환 판정은 완료된 것으로 처리합니다. 주가 경로는 평가일 주가에서 시작하며 최초기준가격 대비 %로 표시합니다.</p><h2 id="barrier-inputs">회차별 상환기준과 쿠폰</h2><p>상환된 회차의 연 쿠폰율을 발행일부터 상환일까지 적용합니다. 예를 들어 1.5년에 연 8%로 상환되면 원금 100당 112를 지급합니다.</p>
+<div class="grid"><label>발행 후 경과기간 (년)<input name="elapsed" type="number" min="0" max="30" step="any" value="0" required></label><label>평가일 이전 낙인<select name="pastKI" required><option value="" disabled>선택하세요</option><option value="0" selected>미발생</option><option value="1">발생</option></select></label></div><p>평가일 현재 살아 있는 계약을 대상으로 합니다. 평가일 당일까지의 상환 판정은 완료된 것으로 처리합니다. 주가 경로는 평가일 주가에서 시작하며 최초기준가격 대비 %로 표시합니다.</p><h2 id="barrier-inputs">회차별 상환기준과 쿠폰</h2><p>상환된 회차의 연 쿠폰율을 발행일부터 상환일까지 적용합니다. 예를 들어 1.5년에 연 8%로 상환되면 원금 100당 112를 지급합니다.</p>
 <div class="tabs"><button type="button" id="add-round">마지막 회차 추가</button><button type="button" id="remove-round">마지막 회차 삭제</button></div><div class="grid" id="schedule"><div><label>1회 시점 (발행 후 년)<input name="time0" type="number" min="0.001" max="30" step="any" value="0.5" required></label><label>상환기준 (%)<input name="barrier0" type="number" min="0" max="300" step="0.01" value="90" required></label><label>연 단리 쿠폰 (%)<input name="coupon0" type="number" min="0" max="100" step="0.01" value="8" required></label></div><div><label>2회 시점 (발행 후 년)<input name="time1" type="number" min="0.001" max="30" step="any" value="1" required></label><label>상환기준 (%)<input name="barrier1" type="number" min="0" max="300" step="0.01" value="90" required></label><label>연 단리 쿠폰 (%)<input name="coupon1" type="number" min="0" max="100" step="0.01" value="8" required></label></div><div><label>3회 시점 (발행 후 년)<input name="time2" type="number" min="0.001" max="30" step="any" value="1.5" required></label><label>상환기준 (%)<input name="barrier2" type="number" min="0" max="300" step="0.01" value="85" required></label><label>연 단리 쿠폰 (%)<input name="coupon2" type="number" min="0" max="100" step="0.01" value="8" required></label></div><div><label>4회 시점 (발행 후 년)<input name="time3" type="number" min="0.001" max="30" step="any" value="2" required></label><label>상환기준 (%)<input name="barrier3" type="number" min="0" max="300" step="0.01" value="85" required></label><label>연 단리 쿠폰 (%)<input name="coupon3" type="number" min="0" max="100" step="0.01" value="8" required></label></div><div><label>5회 시점 (발행 후 년)<input name="time4" type="number" min="0.001" max="30" step="any" value="2.5" required></label><label>상환기준 (%)<input name="barrier4" type="number" min="0" max="300" step="0.01" value="80" required></label><label>연 단리 쿠폰 (%)<input name="coupon4" type="number" min="0" max="100" step="0.01" value="8" required></label></div><div><label>6회 만기 시점 (발행 후 년)<input name="time5" type="number" min="0.001" max="30" step="any" value="3" required></label><label>상환기준 (%)<input name="barrier5" type="number" min="0" max="300" step="0.01" value="75" required></label><label>연 단리 쿠폰 (%)<input name="coupon5" type="number" min="0" max="100" step="0.01" value="8" required></label></div></div>
 </div>
 <div id="rate-panel" role="region" aria-labelledby="rate-tab" hidden>
 <div class="grid">
-<label>금리 모형<select name="model" id="rate-model"><option value="flat">고정금리</option><option value="hw">Hull–White 1요인</option></select></label>
+<label>금리 모형<select name="model" id="rate-model" required><option value="" disabled>선택하세요</option><option value="flat" selected>고정금리</option><option value="hw">Hull–White 1요인</option></select></label>
 <label>초기 연 무위험이자율 (%)<input name="rate" type="number" min="-20" max="100" step="0.01" value="3" required></label>
 <label id="speed-label">평균회귀 속도 a (1/년)<input name="speed" type="number" min="0" max="10" step="0.0001" value="0.1" required disabled></label>
 <label id="sigma-label">단기금리 변동성 (연 %p)<input name="sigma" type="number" min="0" max="20" step="0.01" value="1" required disabled></label>
@@ -109,8 +117,10 @@ function resizeSchedule(count) {
   });
   document.getElementById("remove-round").disabled = count === 1;
 }
-document.getElementById("add-round").onclick = () => resizeSchedule(rounds+1);
-document.getElementById("remove-round").onclick = () => { if (rounds>1) resizeSchedule(rounds-1); };
+document.getElementById("add-round").onclick = () => { resizeSchedule(rounds+1); markInputsChanged(); };
+document.getElementById("remove-round").onclick = () => {
+  if (rounds>1) { resizeSchedule(rounds-1); markInputsChanged(); }
+};
 
 const timeStep = 1 / daysPerYear;
 const chart = document.getElementById("chart");
@@ -318,7 +328,35 @@ const rateTab = document.getElementById("rate-tab");
 const rateChart = document.getElementById("rate-chart");
 const model = document.getElementById("rate-model");
 const submitButton = settings.querySelector('button[type="submit"]');
-let latest, latestKnockIn;
+let latest, latestKnockIn, inputRevision = 0;
+const staleResultMessage = "입력값이 변경되었습니다. 화면의 결과는 마지막으로 완료한 계산입니다.";
+const missingInputs = document.getElementById("missing-inputs");
+const missingCount = document.getElementById("missing-count");
+
+function updateMissingInputs() {
+  const invalid = [];
+  for (const field of settings.elements) {
+    if (field.willValidate && !field.validity.valid) {
+      invalid.push(field);
+      field.setAttribute("aria-invalid", "true");
+    } else {
+      field.removeAttribute("aria-invalid");
+    }
+  }
+  const rateCount = invalid.filter(field => ratePanel.contains(field)).length;
+  const text = invalid.length
+    ? "확인이 필요한 입력칸 " + invalid.length + "개 · 주식 " + (invalid.length - rateCount) + "개 · 금리 " + rateCount + "개"
+    : "";
+  if (missingCount.textContent !== text) missingCount.textContent = text;
+  missingInputs.hidden = !invalid.length;
+  return invalid;
+}
+
+function markInputsChanged() {
+  inputRevision++;
+  updateMissingInputs();
+  if (latest || submitButton.disabled) status.textContent = staleResultMessage;
+}
 
 function drawCharts() {
   if (!latest) return;
@@ -336,15 +374,15 @@ function showTab(panel) {
 }
 
 function updateModel() {
-  const isFixed = model.value === "flat";
+  const useHullWhite = model.value === "hw";
   for (const field of ["speed", "sigma"]) {
-    settings.elements.namedItem(field).disabled = isFixed;
-    document.getElementById(field + "-label").hidden = isFixed;
+    settings.elements.namedItem(field).disabled = !useHullWhite;
+    document.getElementById(field + "-label").hidden = !useHullWhite;
   }
 }
 
 function run() {
-  const invalid = [...settings.elements].find(field => field.willValidate && !field.validity.valid);
+  const [invalid] = updateMissingInputs();
   if (invalid) {
     showTab(ratePanel.contains(invalid) ? ratePanel : stockPanel);
     invalid.reportValidity();
@@ -374,6 +412,7 @@ function run() {
     status.textContent = "입력한 세 상관계수로 유효한 상관행렬을 만들 수 없습니다. 조합을 확인해 주세요. 화면의 결과는 마지막으로 완료한 계산입니다.";
     return;
   }
+  const revision = inputRevision;
   submitButton.disabled = true;
   status.textContent = "계산 중…";
   setTimeout(() => {
@@ -390,7 +429,9 @@ function run() {
       renderRedemptions(latest.redemptions, input.count, input.barriers, input.dates, input.elapsedDay);
       latestKnockIn = input.knockIn;
       drawCharts();
-      status.textContent = "시드 " + input.seed + " · " + input.count.toLocaleString("ko-KR") + "개 경로 계산 완료";
+      status.textContent = revision === inputRevision
+        ? "시드 " + input.seed + " · " + input.count.toLocaleString("ko-KR") + "개 경로 계산 완료"
+        : staleResultMessage;
     } catch (error) {
       status.textContent = "계산 중 오류가 발생했습니다.";
       console.error(error);
@@ -406,7 +447,18 @@ settings.addEventListener("submit", event => {
 });
 stockTab.addEventListener("click", () => showTab(stockPanel));
 rateTab.addEventListener("click", () => showTab(ratePanel));
-model.addEventListener("change", updateModel);
+settings.addEventListener("input", markInputsChanged);
+model.addEventListener("change", () => {
+  updateModel();
+  updateMissingInputs();
+});
+document.getElementById("jump-missing").onclick = () => {
+  const [field] = updateMissingInputs();
+  if (field) {
+    showTab(ratePanel.contains(field) ? ratePanel : stockPanel);
+    field.focus();
+  }
+};
 
 const mappingMessage = document.getElementById("mapping-status");
 const sheetLayouts = (count = rounds) => [
@@ -417,16 +469,25 @@ const sheetLayouts = (count = rounds) => [
   ["금리", ["모형(flat 또는 hw)","초기 금리(%)","평균회귀 속도","금리 변동성(%p)"], [["model","rate","speed","sigma"]]]
 ];
 const fieldFor = key => settings.elements.namedItem(key);
-function fillMissing(values) {
-  const get = key => values.has(key) ? values.get(key) : fieldFor(key).value;
+function validFieldValue(field, value) {
+  if (typeof value !== "string" || value === "") return false;
+  const test = field.cloneNode(true);
+  test.disabled = false;
+  test.value = value;
+  return test.value !== "" && test.checkValidity();
+}
+
+document.getElementById("fill-blanks").onclick = () => {
+  const get = key => fieldFor(key).value;
   let filled = 0;
   function fill(key, value) {
-    if (values.get(key) === "" && value !== "" && Number.isFinite(Number(value))) {
-      values.set(key, String(value));
+    const field = fieldFor(key);
+    if (field.value === "" && validFieldValue(field, String(value))) {
+      field.value = value;
       filled++;
     }
   }
-  if (Number(get("elapsed") || fieldFor("elapsed").value) === 0) {
+  if (get("elapsed") !== "" && Number(get("elapsed")) === 0) {
     for (let i=1; i<=3; i++) fill("spot"+i, get("reference"+i));
   }
   for (let i=1; i<rounds; i++) {
@@ -435,28 +496,8 @@ function fillMissing(values) {
     const before = i === 1 ? "0" : get("time"+(i-2));
     if (previous !== "" && before !== "") fill("time"+i, +(2*Number(previous)-Number(before)).toFixed(8));
   }
-  return filled;
-}
-function applyMapped(values) {
-  const filled = fillMissing(values);
-  const edits = [...values].filter(([, value]) => value !== "");
-  for (const [name,value] of edits) {
-    const test = fieldFor(name).cloneNode(true);
-    test.disabled = false;
-    test.value = value;
-    if (!test.value || !test.checkValidity()) throw Error(name+" 입력값을 확인하세요.");
-  }
-  const merged = name => Number(values.get(name) || fieldFor(name).value);
-  if (!correlationWeights(merged("rhoAB"),merged("rhoAC"),merged("rhoBC"))) throw Error("상관계수 조합을 확인하세요.");
-  const days = Array.from({length:rounds},(_,i)=>Math.round(merged("time"+i)*daysPerYear));
-  if (days.some((day,i)=>day <= (i ? days[i-1] : 0)) || Math.round(merged("elapsed")*daysPerYear)>=days.at(-1)) throw Error("회차별 시점과 평가일을 확인하세요.");
-  for (const [name,value] of edits) fieldFor(name).value = value;
-  updateModel();
-  mappingMessage.textContent = "입력 반영 완료 · 자동 채움 "+filled+"개. 시뮬레이션 실행을 눌러 평가하세요.";
-}
-document.getElementById("fill-blanks").onclick = () => {
-  const blanks = new Map([...settings.elements].filter(f=>f.name && f.value==="").map(f=>[f.name,""]));
-  try { applyMapped(blanks); } catch(error) { mappingMessage.textContent=error.message; }
+  if (filled) markInputsChanged();
+  mappingMessage.textContent = "화면 빈칸 자동 채움 " + filled + "개.";
 };
 const escapeXml = text => String(text).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
 document.getElementById("export-book").onclick = () => {
@@ -488,10 +529,14 @@ function readXmlSheets(doc) {
     const rows=[];
     for(const row of nodes(sheet,"Row")) {
       const cells=[];
+      let column=0;
       for(const cell of nodes(row,"Cell")) {
-        const index=Number(cell.getAttributeNS("urn:schemas-microsoft-com:office:spreadsheet","Index"));
-        if(index) cells.length=index-1;
-        cells.push(nodes(cell,"Data")[0]?.textContent.trim() || "");
+        const index=cell.getAttributeNS("urn:schemas-microsoft-com:office:spreadsheet","Index");
+        if(index!==null) column=Number(index)-1;
+        if(Number.isInteger(column) && column>=0 && column<16384) {
+          cells[column]=nodes(cell,"Data")[0]?.textContent.trim() || "";
+        }
+        column++;
       }
       rows.push(cells);
     }
@@ -546,7 +591,6 @@ async function readXlsx(buffer) {
         const letters=c.getAttribute("r").match(/^[A-Z]+/)[0];
         const col=[...letters].reduce((n,ch)=>26*n+ch.charCodeAt(0)-64,0)-1;
         const v=nodes(c,"v")[0]?.textContent ?? "";
-        if(nodes(c,"f").length && v==="") throw Error(name+" 시트의 수식을 Excel에서 계산한 뒤 저장하세요.");
         const type=c.getAttribute("t");
         cells[col]=(type==="s" ? strings[Number(v)] : type==="inlineStr" ? nodes(c,"t").map(t=>t.textContent).join("") : v)?.trim() ?? "";
       }
@@ -555,47 +599,98 @@ async function readXlsx(buffer) {
   }
   return sheets;
 }
-function mapSheets(sheets, count){
-  const values=new Map();
-  for(const [name,headers,layout] of sheetLayouts(count)){
-    if(!sheets.has(name)) continue;
-    const [header,...rows]=sheets.get(name).filter(row=>row.some(v=>v!==""));
-    const cols=headers.map(label=>header?.indexOf(label) ?? -1);
-    if(cols.includes(-1)) throw Error(name+" 시트의 열 제목을 확인하세요.");
-    const seen=new Set();
-    for(const row of rows){
-      const numbered=typeof layout[0][0]==="number";
-      const index=numbered ? Number(row[cols[0]])-1 : 0;
-      if(!layout[index] || seen.has(index)) throw Error(name+" 시트의 행 번호 또는 중복 행을 확인하세요.");
-      seen.add(index);
-      layout[index].forEach((key,i)=>{if(typeof key==="string") values.set(key,row[cols[i]] ?? "");});
+function workbookTable(sheets, name, headers) {
+  const [header = [], ...rows] = (sheets.get(name) || []).filter(row => row.some(value => value !== ""));
+  const columns = headers.map(label => header.indexOf(label) === header.lastIndexOf(label) ? header.indexOf(label) : -1);
+  return { columns, rows };
+}
+
+function importedRoundCount(sheets) {
+  const [name, headers, layout] = sheetLayouts(1).find(([name]) => name === "상환일정");
+  const { columns, rows } = workbookTable(sheets, name, headers);
+  const seen = new Set();
+  let highest = 0;
+  let complete = columns.every(column => column >= 0);
+  for (const row of rows) {
+    const number = Number(row[columns[0]]);
+    if (!Number.isInteger(number) || number < 1 || number > 30 * daysPerYear) {
+      complete = false;
+      continue;
+    }
+    highest = Math.max(highest, number);
+    if (seen.has(number) || layout[0].slice(1).some((key, i) => !validFieldValue(fieldFor(key), row[columns[i+1]]))) {
+      complete = false;
+    }
+    seen.add(number);
+  }
+  // Only a complete schedule starting at round 1 can shorten the existing schedule.
+  return complete && highest > 0 && seen.size === highest ? highest : Math.max(rounds, highest);
+}
+
+function mapSheets(sheets, count) {
+  const values = new Map();
+  let skippedRows = 0;
+  for (const [name, headers, layout] of sheetLayouts(count)) {
+    const { columns, rows } = workbookTable(sheets, name, headers);
+    const numbered = typeof layout[0][0] === "number";
+    if (!columns.slice(numbered ? 1 : 0).some(column => column >= 0)) continue;
+    for (const row of rows) {
+      const index = numbered ? Number(row[columns[0]])-1 : 0;
+      if (!Number.isInteger(index) || !layout[index]) {
+        skippedRows++;
+        continue;
+      }
+      layout[index].forEach((key, i) => {
+        const value = row[columns[i]];
+        if (typeof key !== "string" || !value) return;
+        // Conflicting duplicates leave only the affected field for manual review.
+        values.set(key, !values.has(key) || values.get(key) === value ? value : null);
+      });
     }
   }
-  if(!values.size) throw Error("매핑 가능한 시트와 데이터가 없습니다.");
-  return values;
+  if (!values.size) throw Error("인식한 시트와 열에서 가져올 값이 없습니다. 자산번호와 회차를 확인하세요.");
+  return { values, skippedRows };
 }
-document.getElementById("import-book").onchange=async event=>{
-  const input=event.target, file=input.files[0];
-  if(!file) return;
+
+let importRequest = 0;
+document.getElementById("import-book").onchange = async event => {
+  const input = event.target, file = input.files[0];
+  if (!file) return;
+  const request = ++importRequest;
   try {
-    if(file.size>8000000) throw Error("8MB 이하의 입력 양식을 사용하세요.");
-    const sheets=file.name.toLowerCase().endsWith(".xlsx") ? await readXlsx(await file.arrayBuffer()) : readXmlSheets(parseXml(await file.text()));
-    const rows = sheets.get("상환일정")?.filter(row=>row.some(v=>v!==""));
-    const count = rows ? rows.length-1 : rounds;
-    if (count < 1 || count > 30 * daysPerYear) throw Error("상환일정의 회차 수를 확인하세요.");
-    const mapped = mapSheets(sheets, count);
-    const previousCount = rounds;
-    const previous = Array.from(schedule.querySelectorAll("input"), field=>[field.name,field.value]);
-    try {
-      resizeSchedule(count);
-      applyMapped(mapped);
-    } catch(error) {
-      resizeSchedule(previousCount);
-      for(const [name,value] of previous) fieldFor(name).value=value;
-      throw error;
+    if (file.size > 8000000) throw Error("8MB 이하의 입력 양식을 사용하세요.");
+    const sheets = file.name.toLowerCase().endsWith(".xlsx")
+      ? await readXlsx(await file.arrayBuffer())
+      : readXmlSheets(parseXml(await file.text()));
+    if (request !== importRequest) return;
+    const count = importedRoundCount(sheets);
+    const { values, skippedRows } = mapSheets(sheets, count);
+    resizeSchedule(count);
+    let applied = 0, invalid = 0;
+    for (const [, , rows] of sheetLayouts()) {
+      for (const row of rows) {
+        for (const key of row) {
+          if (typeof key !== "string") continue;
+          const field = fieldFor(key);
+          const value = values.get(key);
+          const valid = validFieldValue(field, value);
+          field.value = valid ? value : "";
+          if (valid) applied++;
+          else if (values.has(key)) invalid++;
+        }
+      }
     }
-  } catch(error){mappingMessage.textContent="불러오기 실패 · "+error.message;}
-  finally{input.value="";}
+    updateModel();
+    markInputsChanged();
+    const issues = (invalid ? " · 잘못되거나 충돌한 값 " + invalid + "개" : "")
+      + (skippedRows ? " · 자산번호·회차 확인이 필요한 행 " + skippedRows + "개" : "");
+    mappingMessage.textContent = "입력값 " + applied + "개 반영" + issues
+      + (missingInputs.hidden ? ". 시뮬레이션 실행을 눌러 평가하세요." : ". 빨간 입력칸을 확인하세요.");
+  } catch (error) {
+    if (request === importRequest) mappingMessage.textContent = "불러오기 실패 · " + error.message;
+  } finally {
+    if (request === importRequest) input.value = "";
+  }
 };
 
 window.addEventListener("resize", drawCharts);

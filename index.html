@@ -259,12 +259,152 @@ input:hover,select:hover{border-color:#6081a1}
 #clearHistory{margin-left:0}
 #matrix button{font-variant-numeric:tabular-nums}
 @media(max-width:700px){#views{display:grid;grid-template-columns:repeat(3,1fr);gap:0 4px}#views button{min-height:38px;font-size:13px}#matrix th{min-width:42px}#matrix button{padding:3px;font-size:11px}#compareCsv{margin-left:0}}
+#views{margin:0 0 16px;gap:28px}
+.page-header{margin-bottom:6px}
+#inputs{margin:0}
+#inputs>.panel{padding:18px 22px}
+.entryTop,.editTools,.assetTitle,.buildBottom,.buildRow,.feedback{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.entryTop,.assetTitle,.buildBottom{justify-content:space-between}
+.entryTop{margin-bottom:14px}
+.entryTop h2,.assetTitle h3,.entryRight .schedule-header,.feedback,#status{margin:0}
+#inputs .secondary,#inputs .button,#generate{min-height:33px;padding:5px 11px;font-size:13px;border-radius:7px;font-weight:600}
+#inputs #excelToggle{color:var(--accent);border-color:#307166}
+#inputs #excelToggle[aria-expanded=true]{background:#184039}
+#inputs .excel{float:none;margin:0}
+#inputs .workbook{margin:0 0 12px}
+#inputs .input-tabs{max-width:none;border-bottom:1px solid var(--line);margin-bottom:16px;gap:4px}
+#inputs .input-tabs button{flex:none;min-height:36px;width:auto;background:transparent;border:0;border-radius:0;padding:6px 14px;font-size:14px;border-bottom:2px solid transparent}
+#inputs .input-tabs button[aria-selected=true]{color:var(--accent);border-color:currentColor}
+#rateSummary{font-size:12px;font-weight:400}
+#stock-panel{display:grid;grid-template-columns:minmax(0,1.17fr) minmax(0,1fr);gap:26px}
+.entryRight{min-width:0;border-left:1px solid var(--line);padding-left:25px}
+.entryLeft{min-width:0}
+#inputs h3{font-size:15px}
+#inputs .help{font-size:12px;color:var(--muted);margin:7px 0 10px}
+#inputs .entryLeft .input-group+.input-group{margin-top:17px;padding-top:15px}
+#inputs .entryLeft .fields{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#inputs #computeBox .fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+#inputs .asset-card legend{font-size:13px}
+#inputs .asset-card legend small{display:block;color:var(--muted);font-size:11px;font-weight:400}
+#inputs .asset-card .fields{grid-template-columns:repeat(4,minmax(0,1fr))}
+#inputs :is(input[type=number],input[type=text],select){font-variant-numeric:tabular-nums;padding:6px 8px;min-width:0;border-radius:6px;font-size:15px}
+#inputs input[type=number]{appearance:textfield}
+#inputs input::-webkit-inner-spin-button{appearance:none}
+#inputs :is(input,select):focus{border-color:var(--accent);outline:2px solid #62eac426;outline-offset:1px;background:#112e34}
+#inputs .assetHead{grid-template-columns:84px repeat(4,minmax(0,1fr))}
+#inputs .asset-card{grid-template-columns:84px 1fr;margin:0 0 7px}
+#inputs .assetHead span{font-size:12px}
+#inputs .fields label{font-size:13px}
+#inputs .asset-card label,#inputs .round-card label{font-size:0;gap:0}
+.builder{margin-top:12px;padding:12px;border:1px solid #2a5059;border-radius:10px;background:#112832}
+.buildRow label{flex:1}
+.builder>label{margin:8px 0}
+.builder label{font-size:12px}
+#plan{font-size:12px;color:var(--accent);flex:1}
+#terms{font-size:13px;color:var(--accent)}
+#schedule{display:block;max-height:390px;overflow-y:auto;margin:0}
+.gridLabels,#inputs .round-card{display:grid;grid-template-columns:75px 1fr;align-items:center;gap:6px}
+.gridLabels{grid-template-columns:75px repeat(3,minmax(0,1fr));font-size:12px;color:var(--muted);margin:14px 0 5px}
+#inputs .round-card{padding:0;margin:0 0 6px;border:0;background:none}
+#inputs .round-card legend{float:left;font-size:12px;padding:0}
+#inputs .round-card .fields{grid-column:2;gap:6px;grid-template-columns:repeat(3,minmax(0,1fr))}
+#inputs .round-card input{min-height:34px}
+#inputs .schedule-header{gap:6px;margin-top:4px}
+.schedule-actions{gap:6px}
+.run-bar{margin:14px -6px -10px;padding:12px 6px 6px;box-shadow:0 -10px 16px -10px #071420;gap:12px}
+.feedback{flex:1;align-items:flex-start;flex-direction:column;gap:0;min-width:165px}
+#editNote{font-size:13px;color:var(--accent)}
+#keyHint{font-size:12px}
+.run-bar #status{order:-1;max-width:270px;font-size:12px}
+#inputs .run-bar button{min-width:160px;order:3}
+#results-link{font-size:13px}
+#inputs .bad{color:#ffb5a9}
+@media(max-width:980px){
+ #stock-panel{grid-template-columns:1fr;gap:18px}
+ .entryRight{border-left:0;border-top:1px solid var(--line);padding:18px 0 0}
+ #inputs .assetHead,#inputs .asset-card{display:grid}
+ .run-bar #status{max-width:none;flex-basis:100%}
+ .run-bar{gap:6px}
+}
+@media(max-width:700px){
+ #inputs>.panel{padding:13px}
+ #views{gap:2px 6px}
+ #inputs .secondary,#inputs .button,#generate{padding:5px 8px;font-size:12px}
+ .editTools{gap:5px}
+ #inputs .asset-card{display:block;padding:0;border:0;margin:10px 0}
+ #inputs .asset-card legend{float:none;padding:0 0 4px}
+ #inputs .asset-card legend small{display:inline;margin-left:6px}
+ #inputs .assetHead{display:none}
+ #inputs .asset-card .fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #inputs .asset-card label{font-size:12px;gap:3px}
+ #inputs .entryLeft .fields{gap:6px}
+ #inputs .entryLeft .fields label{font-size:12px;align-content:end}
+ #inputs :is(input[type=number],input[type=text],select){font-size:16px;padding:6px}
+ #inputs .round-card{grid-template-columns:49px 1fr;gap:4px}
+ .gridLabels{grid-template-columns:49px repeat(3,minmax(0,1fr));font-size:11px;gap:4px}
+ #inputs .round-card legend{font-size:11px}
+ #inputs .run-bar button{min-width:0;flex:1}
+ .run-bar #results-link{font-size:12px}
+ #keyHint{display:none}
+ .feedback:has(#editNote:empty){display:none}
+ .feedback{flex-basis:100%}
+ #inputs .input-tabs button{padding:6px 9px}
+ #inputs .assetTitle h3{font-size:14px}
+ .entryTop{gap:10px}
+ #inputs .schedule-actions{margin-left:auto}
+}
+#launch{min-height:34px;font-size:14px;padding:4px 17px}
+#feedbackToast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);width:max-content;max-width:90vw;padding:12px 18px;background:#4d2131;color:#fff;border:1px solid #ff969e;border-radius:10px;z-index:10;pointer-events:none}
+#inputs .run-bar{position:static;box-shadow:none}
+#inputs .run-bar #status{order:0}
+#inputs .run-bar .feedback{order:-1}
+#inputs .entryTop{margin-bottom:8px}
+#inputs .entryLeft .input-group+.input-group{margin-top:14px;padding-top:12px}
+#inputs .asset-grid{margin-bottom:0}
+#inputs .round-card input{min-height:32px}
+#inputs input:focus-visible{outline-offset:1px}
+#inputs .run-bar a{white-space:nowrap}
+#inputs .entryRight .help{margin-bottom:0}
+#inputs .entryRight .builder{margin:8px 0;padding:10px}
+#inputs .entryRight .gridLabels{margin-top:10px}
+@media(max-width:700px){
+ #inputs .entryTop{display:grid;grid-template-columns:1fr auto;align-items:center;gap:9px}
+ #inputs .editTools{display:contents}
+ #inputs .editTools #launch{grid-area:1/2}
+ #inputs .entryTop{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+ #inputs .entryTop h2{grid-area:1/1/2/4;font-size:17px}
+ #inputs .editTools #launch{grid-area:1/4;padding:4px 6px;font-size:13px}
+ #inputs .editTools button.secondary{font-size:11px;padding:4px 1px;min-height:34px}
+ #inputs .editTools button{white-space:nowrap}
+ #inputs .entryLeft .fields label{font-size:11px}
+ #inputs .asset-card{display:grid;grid-template-columns:54px 1fr;margin:0 0 7px;align-items:center}
+ #inputs .asset-card .fields{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+ #inputs .asset-card .fields label{font-size:0;gap:0}
+ #inputs .asset-card .fields input{font-size:14px;padding:5px 3px}
+ #inputs .asset-card legend{font-size:10px;float:left;padding:0}
+ #inputs .asset-card legend small{display:block;font-size:10px;margin:0}
+ #inputs .assetHead{display:grid;grid-template-columns:54px repeat(4,minmax(0,1fr));align-items:end}
+ #inputs .assetHead span{font-size:10px;line-height:1.4;white-space:normal}
+ #inputs .assetHead span:not(:first-child){padding:0 2px}
+ #inputs .gridLabels{grid-template-columns:54px repeat(3,minmax(0,1fr))}
+ #inputs .round-card{grid-template-columns:54px 1fr}
+ #inputs .round-card legend{font-size:10px}
+ #inputs .schedule-header button{padding:5px;font-size:11px}
+ #inputs .asset-grid{overflow:auto}
+ #inputs .assetHead,#inputs .asset-card{min-width:306px}
+ #inputs .run-bar #status{flex-basis:100%}
+ #inputs .entryLeft .input-group+.input-group{margin-top:11px;padding-top:11px}
+}
 </style>
 <main>
 <header class="page-header">
 <div class="brand"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#61e8c0"/><path d="M8 28V18h8v-6h8v9h8M8 32h24" stroke="#0d2930" fill="none" stroke-width="3"/></svg><h1>ELS Lab</h1><span>금리·주식 통합 시뮬레이터</span></div>
 <a href="" download="ELS-시뮬레이터.html">시뮬레이터 HTML 다운로드</a>
 </header>
+<nav id="views" aria-label="분석 화면">
+<button data-to="inputs">조건 입력</button><button data-to="heat">민감도 히트맵</button><button data-to="returns">수익률 분포</button><button data-to="compare">시나리오 비교</button><button data-to="detail">상환·경로</button>
+</nav>
+
 <aside class="panel overview">
 <div class="row"><h2 id="results-heading" tabindex="-1">평가 요약</h2>
 <p id="result-state" role="status" class="result-state">계산 준비 중</p>
@@ -280,9 +420,6 @@ input:hover,select:hover{border-color:#6081a1}
 <div id="bars"></div></div></div>
 <div class="row foot"><span id="meta">모의 경로 생성 중…</span><small>모형 기반 추정치이며 실제 발생 확률과 다를 수 있습니다.</small></div>
 </aside>
-<nav id="views" aria-label="분석 화면">
-<button data-to="inputs">조건 입력</button><button data-to="heat">민감도 히트맵</button><button data-to="returns">수익률 분포</button><button data-to="compare">시나리오 비교</button><button data-to="detail">상환·경로</button>
-</nav>
 <section class="panel view" id="heat">
 <div class="row"><h2>민감도 히트맵</h2><small id="heatBase"></small><div class="actions"><button class="secondary" id="saveHeat" disabled>↓ 히트맵 CSV</button><button id="sweep" disabled>계산 시작</button></div></div>
 <div class="matrixControls">
@@ -314,12 +451,19 @@ input:hover,select:hover{border-color:#6081a1}
 </section>
 <div id="inputs" class="view workspace">
 <section class="panel" aria-labelledby="settings-heading">
+<div id="feedbackToast" hidden></div><div class="entryTop">
 <h2 id="settings-heading" tabindex="-1">계약·시장 입력</h2>
-<details class="excel"><summary>엑셀 불러오기 · 양식 다운로드</summary><section class="panel workbook" aria-labelledby="workbook-heading">
+<div class="editTools">
+<button type="button" class="secondary" id="undoEdit" disabled>↶ 실행 취소</button>
+<button type="button" class="secondary" id="redoEdit" disabled>↷ 다시 실행</button>
+<button type="button" class="secondary" id="resetEdit">기본값 복원</button>
+<button type="button" class="secondary" id="excelToggle" aria-expanded="false">엑셀 입출력</button><button type="submit" form="settings" id="launch">평가 실행</button>
+</div></div><form id="maker" hidden></form>
+<details class="excel"><summary hidden>엑셀 불러오기 · 양식 다운로드</summary><section class="panel workbook" aria-labelledby="workbook-heading">
 <h2 id="workbook-heading">엑셀 입력</h2>
 <div class="workbook-actions">
 <label class="file-button button"><span>XML·XLSX 불러오기</span><input id="import-book" type="file" accept=".xml,.xlsx"></label>
-<button id="export-book" class="secondary" type="button">엑셀 양식 받기</button>
+<button id="export-book" class="secondary" type="button">현재 조건 저장 (.xml)</button>
 </div>
 <p id="mapping-status" role="status"></p>
 <details id="workbook-help"><summary>양식 안내 및 빈칸 자동 채우기</summary>
@@ -334,16 +478,17 @@ input:hover,select:hover{border-color:#6081a1}
 </div>
 <div class="input-tabs" role="tablist" aria-label="입력 화면">
 <button type="button" role="tab" id="stock-tab" aria-controls="stock-panel" aria-selected="true">계약·주식 <span id="stock-missing" class="tab-count" hidden></span></button>
-<button type="button" role="tab" id="rate-tab" aria-controls="rate-panel" aria-selected="false" tabindex="-1">금리 <span id="rate-missing" class="tab-count" hidden></span></button>
+<button type="button" role="tab" id="rate-tab" aria-controls="rate-panel" aria-selected="false" tabindex="-1">금리 <span id="rateSummary"></span><span id="rate-missing" class="tab-count" hidden></span></button>
 </div>
 <div id="stock-panel" role="tabpanel" aria-labelledby="stock-tab">
-<section class="input-group" aria-labelledby="contract-heading">
-<h3 id="contract-heading" hidden>계약과 계산 조건</h3>
-<div class="fields"><label>시드 번호<input name="seed" type="number" min="0" max="4294967295" step="1" value="42" required></label><label>경로 수<input name="count" type="number" min="100" max="20000" step="1" value="10000" required></label><label>낙인 기준 (%)<input name="knockIn" type="number" min="0" max="100" step="0.01" value="55" required></label><label>경과기간 (년)<input name="elapsed" type="number" min="0" max="30" step="any" value="0" required></label><label>과거 낙인<select name="pastKI" required><option value="" disabled>선택하세요</option><option value="0" selected>미발생</option><option value="1">발생</option></select></label></div>
+<div class="entryLeft"><section class="input-group" aria-labelledby="contract-heading">
+<h3 id="contract-heading">계약 조건</h3>
+<div class="fields"><label>낙인 기준 (%)<input name="knockIn" type="number" min="0" max="100" step="0.01" value="55" required></label><label>경과기간 (년)<input name="elapsed" type="number" min="0" max="30" step="any" value="0" required></label><label>과거 낙인<select name="pastKI" required><option value="" disabled>선택하세요</option><option value="0" selected>미발생</option><option value="1">발생</option></select></label></div>
 </section>
 <section class="input-group" aria-labelledby="assets-heading">
-<h3 id="assets-heading">기초자산 <small>변동성·배당률은 연 기준</small></h3>
-<div class="asset-grid"><div class="assetHead"><span>자산</span><span>최초가</span><span>평가일 주가</span><span>변동성 (%)</span><span>배당률 (%)</span></div>
+<div class="assetTitle"><h3 id="assets-heading">기초자산</h3><button class="secondary" id="atIssue" type="button">최초가 → 평가일 주가</button></div>
+<p class="help">엑셀 표를 붙여넣을 수 있습니다. 자산명 아래는 최초가 대비 비율입니다.</p>
+<div class="asset-grid" data-grid="assets"><div class="assetHead"><span>자산</span><span>최초가</span><span>평가일 주가</span><span>연 변동성 (%)</span><span>연 배당률 (%)</span></div>
 <fieldset class="asset-card"><legend>기초자산 1</legend><div class="fields"><label>최초기준가격<input name="reference1" type="number" min="0.000001" max="1000000000000" step="any" value="100" required></label><label>평가일 주가<input name="spot1" type="number" min="0.000001" max="1000000000000" step="any" value="100" required></label><label>연 변동성 (%)<input name="vol1" type="number" min="0" max="200" step="0.1" value="25" required></label><label>연 배당수익률 (%)<input name="dividend1" type="number" min="0" max="100" step="0.01" value="1" required></label></div></fieldset>
 <fieldset class="asset-card"><legend>기초자산 2</legend><div class="fields"><label>최초기준가격<input name="reference2" type="number" min="0.000001" max="1000000000000" step="any" value="100" required></label><label>평가일 주가<input name="spot2" type="number" min="0.000001" max="1000000000000" step="any" value="100" required></label><label>연 변동성 (%)<input name="vol2" type="number" min="0" max="200" step="0.1" value="30" required></label><label>연 배당수익률 (%)<input name="dividend2" type="number" min="0" max="100" step="0.01" value="2" required></label></div></fieldset>
 <fieldset class="asset-card"><legend>기초자산 3</legend><div class="fields"><label>최초기준가격<input name="reference3" type="number" min="0.000001" max="1000000000000" step="any" value="100" required></label><label>평가일 주가<input name="spot3" type="number" min="0.000001" max="1000000000000" step="any" value="100" required></label><label>연 변동성 (%)<input name="vol3" type="number" min="0" max="200" step="0.1" value="35" required></label><label>연 배당수익률 (%)<input name="dividend3" type="number" min="0" max="100" step="0.01" value="1.5" required></label></div></fieldset>
@@ -351,15 +496,21 @@ input:hover,select:hover{border-color:#6081a1}
 </section>
 <section class="input-group" aria-labelledby="correlation-heading">
 <details><summary id="correlation-heading">주가 상관계수 <span id="corrText"></span></summary>
-<div class="fields"><label>1–2 상관계수<input name="rhoAB" type="number" min="-1" max="1" step="0.01" value="0.6" required></label><label>1–3 상관계수<input name="rhoAC" type="number" min="-1" max="1" step="0.01" value="0.5" required></label><label>2–3 상관계수<input name="rhoBC" type="number" min="-1" max="1" step="0.01" value="0.5" required></label></div>
+<div class="fields" data-grid="corr"><label>1–2 상관계수<input name="rhoAB" type="number" min="-1" max="1" step="0.01" value="0.6" required></label><label>1–3 상관계수<input name="rhoAC" type="number" min="-1" max="1" step="0.01" value="0.5" required></label><label>2–3 상관계수<input name="rhoBC" type="number" min="-1" max="1" step="0.01" value="0.5" required></label></div>
 </details></section>
-<section class="input-group" aria-labelledby="schedule-heading"><details><summary id="schedule-heading">상환 일정 <span id="terms"></span></summary>
-<div class="schedule-header">
-<button class="secondary" type="button" id="repeat">1회 쿠폰 전체 적용</button>
-<div class="schedule-actions"><button type="button" class="secondary" id="add-round">+ 회차 추가</button><button type="button" class="secondary" id="remove-round">− 회차 삭제</button></div>
+<section class="input-group" id="computeBox"><h3>계산 설정</h3><div class="fields"><label>시드 번호<input name="seed" type="number" min="0" max="4294967295" step="1" value="42" required></label><label>경로 수<input name="count" type="number" min="100" max="20000" step="1" value="10000" required></label></div></section></div>
+<section class="entryRight" aria-labelledby="schedule-heading">
+<div class="assetTitle"><h3 id="schedule-heading">상환 일정</h3><span id="terms"></span></div>
+<div class="builder">
+<div class="buildRow">
+<label>상환 간격 (개월)<input form="maker" id="interval" type="number" min="1" max="360" step="1" required></label>
+<label>공통 연 쿠폰 (%)<input form="maker" id="common" type="number" min="0" max="100" step="0.01" required></label>
 </div>
-<p class="field-hint">시점은 발행일부터 지난 연수를 입력합니다. 마지막 회차가 만기입니다.</p>
-<div id="schedule">
+<label>회차별 상환 기준 (%)<input form="maker" id="series" type="text" autocomplete="off" placeholder="90 / 90 / 85 / 85 / 80 / 75"></label>
+<div class="buildBottom"><small id="plan" role="status"></small><button type="button" class="secondary" id="cancelDraft" hidden>취소</button><button type="button" id="generate">일정 적용</button></div>
+</div>
+<div class="gridLabels"><span>회차</span><span>발행 후 (년)</span><span>상환 기준 (%)</span><span>연 쿠폰 (%)</span></div>
+<div id="schedule" data-grid="rounds">
 <fieldset class="round-card"><legend>1회</legend><div class="fields"><label>시점 (년)<input name="time0" type="number" min="0.001" max="30" step="any" value="0.5" required></label><label>상환기준 (%)<input name="barrier0" type="number" min="0" max="300" step="0.01" value="90" required></label><label>연 단리 쿠폰 (%)<input name="coupon0" type="number" min="0" max="100" step="0.01" value="8" required></label></div></fieldset>
 <fieldset class="round-card"><legend>2회</legend><div class="fields"><label>시점 (년)<input name="time1" type="number" min="0.001" max="30" step="any" value="1" required></label><label>상환기준 (%)<input name="barrier1" type="number" min="0" max="300" step="0.01" value="90" required></label><label>연 단리 쿠폰 (%)<input name="coupon1" type="number" min="0" max="100" step="0.01" value="8" required></label></div></fieldset>
 <fieldset class="round-card"><legend>3회</legend><div class="fields"><label>시점 (년)<input name="time2" type="number" min="0.001" max="30" step="any" value="1.5" required></label><label>상환기준 (%)<input name="barrier2" type="number" min="0" max="300" step="0.01" value="85" required></label><label>연 단리 쿠폰 (%)<input name="coupon2" type="number" min="0" max="100" step="0.01" value="8" required></label></div></fieldset>
@@ -367,7 +518,11 @@ input:hover,select:hover{border-color:#6081a1}
 <fieldset class="round-card"><legend>5회</legend><div class="fields"><label>시점 (년)<input name="time4" type="number" min="0.001" max="30" step="any" value="2.5" required></label><label>상환기준 (%)<input name="barrier4" type="number" min="0" max="300" step="0.01" value="80" required></label><label>연 단리 쿠폰 (%)<input name="coupon4" type="number" min="0" max="100" step="0.01" value="8" required></label></div></fieldset>
 <fieldset class="round-card"><legend>6회 · 만기</legend><div class="fields"><label>시점 (년)<input name="time5" type="number" min="0.001" max="30" step="any" value="3" required></label><label>상환기준 (%)<input name="barrier5" type="number" min="0" max="300" step="0.01" value="75" required></label><label>연 단리 쿠폰 (%)<input name="coupon5" type="number" min="0" max="100" step="0.01" value="8" required></label></div></fieldset>
 </div>
-</details></section>
+<div class="schedule-header">
+<button class="secondary" type="button" id="repeat">1회 쿠폰 전체 적용</button>
+<div class="schedule-actions"><button type="button" class="secondary" id="add-round">+ 회차 추가</button><button type="button" class="secondary" id="remove-round">− 회차 삭제</button></div>
+</div>
+<p class="help">마지막 회차가 만기입니다. 표에 직접 입력하거나 엑셀에서 3열을 복사해 붙여넣을 수 있습니다.</p></section>
 </div>
 <div id="rate-panel" role="tabpanel" aria-labelledby="rate-tab" hidden>
 <div class="fields">
@@ -380,7 +535,7 @@ input:hover,select:hover{border-color:#6081a1}
 <h3>첫 번째 모의 단기금리 경로</h3>
 <canvas id="rate-chart" role="img" aria-label="경과 연수에 따른 연 단기금리"></canvas>
 </div>
-<div class="run-bar">
+<div class="run-bar"><div class="feedback"><span id="editNote" role="status"></span><small id="keyHint">Enter로 아래 칸 이동 · Ctrl + Enter로 평가</small></div>
 <button type="submit">시뮬레이션 실행</button>
 <a id="results-link" href="#results-heading" hidden>결과 보기</a>
 <p id="status" role="status"></p>
@@ -432,7 +587,7 @@ function resizeSchedule(count) {
     const next = 2 * Number(previous) - Number(before);
     for (const key of ["time","barrier","coupon"]) {
       const field = row.querySelector('[name="'+key+(i-1)+'"]');
-      field.name = key+i;
+      field.name = key+i;field.setCustomValidity("");
       field.value = key === "time" ? (previous && before && next <= 30 ? +next.toFixed(8) : "") : valueAt(i-1,key);
     }
     schedule.append(row);
@@ -669,7 +824,7 @@ const rateChart = document.getElementById("rate-chart");
 const model = document.getElementById("rate-model");
 const submitButton = settings.querySelector('button[type="submit"]');
 let latest, latestKnockIn, inputRevision = 0;
-const staleResultMessage = "입력값이 변경되었습니다. 화면의 결과는 마지막으로 완료한 계산입니다.";
+const staleResultMessage = "변경된 조건으로 다시 평가하세요.";
 const missingInputs = document.getElementById("missing-inputs");
 const missingCount = document.getElementById("missing-count");
 const stockMissing = document.getElementById("stock-missing");
@@ -685,6 +840,7 @@ function setResultState(state, label) {
 }
 
 function updateMissingInputs() {
+  checkRelations();
   const invalid = [];
   for (const field of settings.elements) {
     if (field.willValidate && !field.validity.valid) {
@@ -700,13 +856,14 @@ function updateMissingInputs() {
   rateMissing.hidden = !rateCount;
   stockMissing.textContent = stockCount + "개";
   rateMissing.textContent = rateCount + "개";
-  const text = invalid.length ? "확인이 필요한 입력칸 " + invalid.length + "개" : "";
+  const text = invalid.length ? "입력 확인 "+invalid.length+"개 · "+(invalid[0].validity.customError?invalid[0].validationMessage:invalid[0].closest("label").firstChild.textContent.trim()+" 값을 확인하세요.") : "";
   if (missingCount.textContent !== text) missingCount.textContent = text;
   missingInputs.hidden = !invalid.length;
   return invalid;
 }
 
-function markInputsChanged() {
+function markInputsChanged(event) {
+  registerEdit(event);
   invalidate(); summaries();
   inputRevision++;
   updateMissingInputs();
@@ -874,6 +1031,7 @@ function saveRows(data,file){
 };
 
 function run(fromSubmit = false) {
+  if(pendingDraft()){view("inputs");showTab(stockPanel);note("상환 일정 초안을 적용하거나 취소한 뒤 평가하세요.",true);byId("series").focus();return}
   const [invalid] = updateMissingInputs();
   if (invalid) {
     showTab(ratePanel.contains(invalid) ? ratePanel : stockPanel);
@@ -906,8 +1064,9 @@ function run(fromSubmit = false) {
     return;
   }
   invalidate(); const revision = inputRevision;
+  note("");
   const snapshot = Array.from(settings.querySelectorAll('[name]'), f=>[f.name,f.value]);
-  submitButton.disabled = quick.disabled = true;
+  submitButton.disabled = quick.disabled = byId("launch").disabled = true;
   setResultState("pending","계산 중…");
   if (!latest) setResultState("pending", "계산 중…");
   status.textContent = "계산 중…";
@@ -932,7 +1091,7 @@ function run(fromSubmit = false) {
       const current = revision === inputRevision;
       setResultState(current ? "current" : "stale", current ? "현재 입력 기준" : "이전 계산 결과");
       if (current && fromSubmit) {
-        if(!byId("inputs").hidden)view("heat"); resultsHeading.focus({preventScroll:true}); resultsHeading.scrollIntoView({block:"start"});
+        if(!byId("inputs").hidden)view("heat"); resultsHeading.focus({preventScroll:true}); window.scrollTo(0,0);
       }
       status.textContent = current
         ? "시드 " + input.seed + " · " + input.count.toLocaleString("ko-KR") + "개 경로 계산 완료"
@@ -942,7 +1101,7 @@ function run(fromSubmit = false) {
       status.textContent = "계산 중 오류가 발생했습니다.";
       console.error(error);
     } finally {
-      submitButton.disabled = quick.disabled = false;
+      submitButton.disabled = quick.disabled = byId("launch").disabled = false;
     }
   }, 25);
 }
@@ -964,7 +1123,7 @@ inputTabs.forEach(([tab, panel], index) => {
     nextTab.focus();
   });
 });
-settings.addEventListener("input", markInputsChanged);
+settings.addEventListener("input",e=>{if(e.target.form===settings)markInputsChanged(e)});
 model.addEventListener("change", () => {
   updateModel();
   updateMissingInputs();
@@ -988,7 +1147,7 @@ const sheetLayouts = (count = rounds) => [
 const fieldFor = key => settings.elements.namedItem(key);
 function validFieldValue(field, value) {
   if (typeof value !== "string" || value === "") return false;
-  const test = field.cloneNode(true);
+  const test = field.cloneNode(true);test.setCustomValidity("");
   test.disabled = false;
   test.value = value;
   return test.value !== "" && test.checkValidity();
@@ -1018,6 +1177,7 @@ document.getElementById("fill-blanks").onclick = () => {
 };
 const escapeXml = text => String(text).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
 document.getElementById("export-book").onclick = () => {
+  if(pendingDraft()){note("저장 전에 상환 일정 초안을 적용하거나 취소하세요.",true);return}
   const sheets = sheetLayouts().map(([name,headers,rows])=>{
     const data = [headers,...rows.map(row=>row.map(key=>typeof key==="number" ? key : fieldFor(key).value))];
     const xmlRows = data.map(row=>"<Row>"+row.map(value=>{
@@ -1173,13 +1333,14 @@ let importRequest = 0;
 document.getElementById("import-book").onchange = async event => {
   const input = event.target, file = input.files[0];
   if (!file) return;
-  const request = ++importRequest;
+  const request = ++importRequest; const revisionAtRead=inputRevision;
   try {
     if (file.size > 8000000) throw Error("8MB 이하의 입력 양식을 사용하세요.");
     const sheets = file.name.toLowerCase().endsWith(".xlsx")
       ? await readXlsx(await file.arrayBuffer())
       : readXmlSheets(parseXml(await file.text()));
     if (request !== importRequest) return;
+    if(revisionAtRead!==inputRevision)throw Error("읽는 동안 조건이 바뀌었습니다. 파일을 다시 선택하세요.");
     const count = importedRoundCount(sheets);
     const { values, skippedRows } = mapSheets(sheets, count);
     resizeSchedule(count);
@@ -1213,22 +1374,25 @@ document.getElementById("import-book").onchange = async event => {
 window.addEventListener("resize", drawCharts);
 updateModel();
 function view(id){
+  document.querySelector(".overview").hidden=id==="inputs";
   for(const section of document.querySelectorAll(".view"))section.hidden=section.id!==id;
   for(const btn of byId("views").children)btn.setAttribute("aria-pressed",String(btn.dataset.to===id));
   if(id==="detail"||id==="inputs") drawCharts();
+  if(id==="heat"&&deferSweep){deferSweep=false;sweep()}
 }
-for(const btn of byId("views").children)btn.onclick=()=>view(btn.dataset.to);
+for(const btn of byId("views").children)btn.onclick=()=>{view(btn.dataset.to);window.scrollTo(0,0)};
 function reveal(field){
   view("inputs");
   const fold=field.closest("details");
   if(fold)fold.open=true;
 }
 function summaries(){
+  updateEntry();
   const v=k=>fieldFor(k).value||"—";
   byId("corrText").textContent=["rhoAB","rhoAC","rhoBC"].map(v).join(" / ");
   const sequence=Array.from({length:rounds},(_,i)=>v("barrier"+i));
   const coupons=new Set(sequence.map((_,i)=>v("coupon"+i)));
-  byId("terms").textContent=rounds+"회 · "+v("time"+(rounds-1))+"년 · "+(coupons.size===1?"연 "+v("coupon0")+"%":"회차별 쿠폰")+" · "+sequence.slice(0,8).join(" / ")+(rounds>8?" …":"%");
+  byId("terms").textContent=rounds+"회 · "+v("time"+(rounds-1))+"년 · "+(coupons.size===1?"연 "+v("coupon0")+"%":"회차별 쿠폰");
 }
 byId("repeat").onclick=()=>{
   const c=fieldFor("coupon0");
@@ -1305,9 +1469,11 @@ function shifted(p,snapshot,changes){
 function metricsFor(r,n){
   return {mean:r.mean,loss:r.loss*100/n,early:r.early*100/n,hits:r.hits*100/n,term:r.remaining/n/252,error:r.standardError};
 }
+let deferSweep=false;
 let base, cells=[], selected, pool=[], generation=0, running=false;
 const heatMessage=t=>byId("heatStatus").textContent=t;
 function halt(){
+  deferSweep=false;
   generation++;
   for(const w of pool)w.terminate();
   pool=[];running=false;
@@ -1355,7 +1521,7 @@ function prepare(auto=false){
   byId("sweep").disabled=false;
   makeGrid();paint();
   heatMessage("히트맵 계산을 누르면 현재 기준에서 각 조건을 재평가합니다.");
-  if(auto&&cells.length*p.count*(p.dates.at(-1)-p.elapsedDay)<=200000000) sweep();
+  if(auto&&cells.length*p.count*(p.dates.at(-1)-p.elapsedDay)<=200000000){if(byId("heat").hidden)deferSweep=true;else sweep()}
 }
 function makeGrid(){
   const t=byId("matrix"),size=2*half()+1;
@@ -1489,7 +1655,204 @@ for(const k of ["X","Y"]){
 byId("axisX").onchange();byId("axisY").onchange();
 byId("size").onchange=()=>prepare();
 byId("measure").onchange=byId("differences").onchange=paint;
-view("heat");summaries();
+const readState=()=>({rounds,fields:Array.from(settings.querySelectorAll("[name]"),e=>[e.name,e.value])});
+const originalState=readState(),undoList=[],redoList=[];
+let savedState=originalState,restoring=false,editingField=null,draftOrigin="",draftSource="";
+function note(message,bad=false){
+  const n=byId("editNote");n.textContent=message;n.classList.toggle("bad",bad);
+  const toast=byId("feedbackToast");clearTimeout(note.timer);toast.hidden=!bad;toast.textContent=bad?message:"";
+  if(bad)note.timer=setTimeout(()=>toast.hidden=true,5200);
+}
+function updateTools(){
+  byId("undoEdit").disabled=!undoList.length;
+  byId("redoEdit").disabled=!redoList.length;
+}
+function registerEdit(event){
+  const next=readState();
+  if(!restoring&&JSON.stringify(next)!==JSON.stringify(savedState)){
+    if(!event||editingField!==event.target){
+      undoList.push(savedState);
+      if(undoList.length>40)undoList.shift();
+    }
+    redoList.length=0;
+    note("입력 변경 · 평가 전");
+  }
+  savedState=next;editingField=event?.target||null;updateTools();
+}
+settings.addEventListener("focusout",()=>editingField=null);
+function loadState(snapshot){
+  resizeSchedule(snapshot.rounds);
+  for(const [key,value] of snapshot.fields)fieldFor(key).value=value;
+  updateModel();syncDraft();markInputsChanged();mappingMessage.textContent="";
+}
+function moveEdit(from,to,message){
+  if(!from.length)return;
+  to.push(savedState);restoring=true;
+  try{loadState(from.pop())}finally{restoring=false}
+  note(message);
+}
+byId("undoEdit").onclick=()=>moveEdit(undoList,redoList,"직전 변경을 취소했습니다.");
+byId("redoEdit").onclick=()=>moveEdit(redoList,undoList,"변경을 다시 적용했습니다.");
+byId("resetEdit").onclick=()=>{loadState(originalState);showTab(stockPanel);note("기본값을 복원했습니다.")};
+const excelPanel=document.querySelector(".excel");
+byId("excelToggle").onclick=()=>{
+  excelPanel.open=!excelPanel.open;
+  byId("excelToggle").setAttribute("aria-expanded",String(excelPanel.open));
+};
+function checkRelations(){
+  const fields=Array.from(settings.querySelectorAll("[name]"));
+  for(const f of fields)f.setCustomValidity("");
+  const trio=["rhoAB","rhoAC","rhoBC"].map(fieldFor);
+  if(trio.every(f=>f.validity.valid)&&!correlationWeights(...trio.map(f=>+f.value))){
+    for(const f of trio)f.setCustomValidity("상관계수 세 개의 조합을 확인하세요.");
+  }
+  let last=0;
+  for(let i=0;i<rounds;i++){
+    const time=fieldFor("time"+i);
+    if(!time.validity.valid)continue;
+    const day=Math.round(+time.value*daysPerYear);
+    if(day<=last)time.setCustomValidity((i+1)+"회 시점을 이전 시점보다 늦게 입력하세요. 연 252거래일 기준입니다.");
+    last=day;
+  }
+  const elapsed=fieldFor("elapsed");
+  if(elapsed.validity.valid&&fieldFor("time"+(rounds-1)).validity.valid&&Math.round(+elapsed.value*daysPerYear)>=last)
+    elapsed.setCustomValidity("경과기간은 만기보다 짧아야 합니다.");
+}
+byId("atIssue").onclick=()=>{
+  const refs=[1,2,3].map(i=>fieldFor("reference"+i));
+  if(!refs.every(f=>f.reportValidity()))return;
+  refs.forEach((ref,i)=>fieldFor("spot"+(i+1)).value=ref.value);
+  markInputsChanged();note("세 자산의 평가일 주가를 최초가와 같게 설정했습니다.");
+};
+const draftFields=["interval","common","series"].map(byId);
+const draftString=()=>JSON.stringify(draftFields.map(f=>f.value));
+const scheduleString=()=>JSON.stringify(Array.from(schedule.querySelectorAll("input"),f=>f.value));
+function pendingDraft(){return draftString()!==draftOrigin}
+function syncDraft(){
+  const series=[],rates=new Set(),interval=Math.round(+fieldFor("time0").value*12);
+  let regular=true;
+  for(let i=0;i<rounds;i++){
+    series.push(fieldFor("barrier"+i).value||"?");
+    rates.add(fieldFor("coupon"+i).value);
+    if(Math.abs(+fieldFor("time"+i).value-(i+1)*interval/12)>1e-7)regular=false;
+  }
+  byId("interval").value=regular&&interval>0?interval:"";
+  byId("common").value=rates.size===1?[...rates][0]:"";
+  byId("series").value=series.join(" / ");
+  draftOrigin=draftString();draftSource=scheduleString();previewDraft();
+}
+function updateEntry(){
+  const rate=fieldFor("rate").value;
+  byId("rateSummary").textContent=(model.value==="hw"?"Hull–White":"고정")+" "+(rate||"—")+"%";
+  if(draftSource!==scheduleString())syncDraft();else previewDraft();
+  for(let i=1;i<=3;i++){
+    const ref=fieldFor("reference"+i),spot=fieldFor("spot"+i);
+    const legend=ref.closest("fieldset").querySelector("legend");
+    let ratio=legend.querySelector("small");
+    if(!ratio){ratio=document.createElement("small");legend.append(ratio)}
+    ratio.textContent=ref.validity.valid&&spot.validity.valid?(spot.value/ref.value*100).toFixed(1)+"%":"—";
+  }
+}
+function previewDraft(){
+  const months=+byId("interval").value,coupon=+byId("common").value;
+  const raw=byId("series").value.trim().replaceAll("−","-");
+  const txt=raw.replace(/(\d)\s*-\s*(?=\d)/g,"$1/");
+  const list=txt.split(/\s*[,/]\s*|\s+/).map(v=>v.replace(/%$/,""));
+  const total=months*list.length;
+  let error="";
+  if(!byId("interval").validity.valid)error="간격은 1~360개월의 정수로 입력하세요.";
+  else if(!byId("common").validity.valid)error="공통 쿠폰은 0~100%로 입력하세요.";
+  else if(!list.every(s=>/^(?:\d+\.?\d*|\.\d+)$/.test(s)&&validFieldValue(fieldFor("barrier0"),s)))error="기준은 0~300% 숫자를 / 또는 공백으로 구분하세요.";
+  else if(total>360)error="만기는 30년 이내로 설정하세요.";
+  else if(Math.round(total*21)<=Math.round(+fieldFor("elapsed").value*252))error="만기는 경과기간보다 길어야 합니다.";
+  const dirty=pendingDraft();
+  byId("plan").textContent=!dirty?"기준은 / 또는 공백으로 구분":error||list.length+"회 · "+total+"개월 만기 · 적용 전";
+  byId("plan").classList.toggle("bad",dirty&&!!error);
+  byId("generate").disabled=!!error||!dirty;
+  byId("cancelDraft").hidden=!dirty;
+  return error?null:{months,coupon,list};
+}
+for(const el of draftFields){
+  el.addEventListener("input",previewDraft);
+  el.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();byId("generate").click()}});
+}
+byId("cancelDraft").onclick=syncDraft;
+byId("generate").onclick=()=>{
+  const draft=previewDraft();if(!draft)return;
+  resizeSchedule(draft.list.length);
+  draft.list.forEach((v,i)=>{
+    fieldFor("barrier"+i).value=Number(v);
+    fieldFor("time"+i).value=Number(((i+1)*draft.months/12).toFixed(8));
+    fieldFor("coupon"+i).value=draft.coupon;
+  });
+  syncDraft();markInputsChanged();note(rounds+"회 일정을 적용했습니다.");
+};
+function matrixFor(key){
+  if(key==="assets")return [1,2,3].map(i=>["reference","spot","vol","dividend"].map(s=>s+i));
+  if(key==="corr")return [["rhoAB","rhoAC","rhoBC"]];
+  return Array.from({length:rounds},(_,i)=>["time","barrier","coupon"].map(s=>s+i));
+}
+function parsePaste(raw,key){
+  let s=raw.trim().replaceAll("−","-").replace(/\u00a0/g,"");
+  if(s.endsWith("%")){
+    if(!/^(vol|dividend|barrier|coupon|rate|sigma|knockIn)/.test(key))return null;
+    s=s.slice(0,-1).trim();
+  }
+  if(/^[+-]?\d{1,3}(,\d{3})+(\.\d+)?$/.test(s))s=s.replaceAll(",","");
+  if(!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(s)||!Number.isFinite(+s))return null;
+  return String(Number(s));
+}
+settings.addEventListener("paste",e=>{
+  const start=e.target,area=start.closest("[data-grid]");
+  if(!e.clipboardData||start.type!=="number"||start.form!==settings)return;
+  const raw=e.clipboardData.getData("text/plain").replace(/\r/g,"").replace(/\n+$/,"");
+  if(!/[\t\n,%−]/.test(raw))return;
+  e.preventDefault();
+  const type=area?.dataset.grid;
+  const rows=type?matrixFor(type):[[start.name]];
+  const y=rows.findIndex(row=>row.includes(start.name));if(y<0)return;
+  const x=rows[y].indexOf(start.name);
+  const cells=raw.split("\n").map(s=>s.split("\t"));
+  const width=cells[0].length;
+  const reject=reason=>{note("붙여넣기 취소 · "+reason,true);start.focus()};
+  if(cells.some(r=>r.length!==width)||width+x>rows[0].length)return reject("표의 열 수를 확인하세요.");
+  if(cells.length+y>rows.length&&(type!=="rounds"||x!==0||width!==3||cells.length+y>7560))return reject("행 범위를 확인하세요. 일정 추가는 3열 전체를 붙여넣으세요.");
+  const patch=[];
+  for(let i=0;i<cells.length;i++){
+    for(let j=0;j<width;j++){
+      const key=rows[y+i]?.[x+j]||["time","barrier","coupon"][x+j]+(y+i);
+      const s=cells[i][j];
+      if(!s.trim()&&y+i<rows.length)continue;
+      const v=parsePaste(s,key);
+      const f=fieldFor(key)||fieldFor(rows[0][x+j]);
+      if(v===null||!validFieldValue(f,v))return reject((i+1)+"행 "+(j+1)+"열의 값 또는 단위를 확인하세요.");
+      patch.push([key,v]);
+    }
+  }
+  if(!patch.length)return reject("숫자를 선택하세요.");
+  if(type==="rounds"&&y+cells.length>rounds)resizeSchedule(y+cells.length);
+  for(const [k,v] of patch)fieldFor(k).value=v;
+  markInputsChanged();note(patch.length+"개 값 반영 · 빈칸은 기존 값을 유지합니다.");
+});
+settings.addEventListener("keydown",e=>{
+  if(e.key!=="Enter"||e.target.form!==settings||e.isComposing)return;
+  if(e.ctrlKey||e.metaKey){e.preventDefault();if(!submitButton.disabled)run(true);return}
+  if(e.target.type!=="number")return;
+  e.preventDefault();
+  const area=e.target.closest("[data-grid]");
+  let list=Array.from(settings.querySelectorAll("input[name]:enabled,select[name]:enabled")).filter(el=>el.getClientRects().length);
+  if(area&&area.dataset.grid!=="corr"){
+    const matrix=matrixFor(area.dataset.grid);
+    list=matrix[0].flatMap((_,col)=>matrix.map(row=>fieldFor(row[col])));
+  }
+  const target=list[list.indexOf(e.target)+(e.shiftKey?-1:1)];
+  if(target){target.focus();if(target.select)target.select()}
+});
+syncDraft();updateTools();
+
+resultsLink.onclick=e=>{e.preventDefault();view("heat");window.scrollTo(0,0)};
+
+view("inputs");summaries();
 
 
 document.querySelector(".page-header a").href = location.href.split("#")[0];

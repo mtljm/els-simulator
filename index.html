@@ -2,7 +2,7 @@
 <html lang="ko">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>금리·주식 통합 ELS 시뮬레이터</title>
+<title>주식형 ELS 시뮬레이터</title>
 <style>
 :root{color-scheme:dark;--bg:#091423;--panel:#112136;--control:#0a192a;--line:#2b415e;--ink:#e9f1fc;--muted:#b2c2d7;--accent:#67edcb}
 *{box-sizing:border-box}
@@ -37,10 +37,6 @@ button:disabled{opacity:.55;cursor:default}
 .file-button{position:relative;display:inline-flex;overflow:hidden}
 .file-button:focus-within{outline:2px solid var(--accent);outline-offset:3px}
 .file-button input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
-.input-tabs{display:flex;gap:8px;margin-bottom:16px}
-.input-tabs button{flex:1;gap:7px;font-size:.92rem;background:var(--control);color:var(--muted)}
-.input-tabs button[aria-selected=true]{background:var(--accent);color:#09251f}
-.tab-count{font-size:.72rem;border:1px solid currentColor;border-radius:4px;padding:0 4px}
 .input-group+.input-group{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
 .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(134px,100%),1fr));align-items:end;gap:10px 12px}
 .asset-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
@@ -65,6 +61,8 @@ legend{padding:0 4px;color:var(--ink);font-size:.85rem;font-weight:700}
 .missing-inputs{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;background:#331b2a;border:1px solid #ee7187;border-radius:9px;padding:9px 12px;margin:0 0 12px}
 .missing-inputs p{margin:0;color:#ffd5dc;font-size:.86rem}
 .missing-inputs button{background:#ffd5dc;color:#491728;font-size:.83rem}
+#missing-groups{display:flex;flex-wrap:wrap;gap:6px}
+#inputs .entryLeft [aria-labelledby="contract-heading"] .fields{grid-template-columns:repeat(2,minmax(0,1fr))}
 .settings-form :is(input,select)[aria-invalid=true]{border-color:#ff8297;background:#361b2a;color:#fff2f5}
 .settings-form :is(input,select)[aria-invalid=true]:focus{outline-color:#ffb0be}
 .result-summary{position:sticky;top:16px}
@@ -85,7 +83,6 @@ th:first-child{position:sticky;left:0;background:var(--panel);text-align:left}
 thead{color:var(--muted)}
 .table-hint{display:none;font-size:.8rem}
 canvas{display:block;width:100%;min-width:0;height:clamp(220px,32vw,310px)}
-#rate-chart{margin-top:12px}
 @media(max-width:920px){
  .workspace{grid-template-columns:minmax(0,1fr)}
  .result-summary{position:static}
@@ -202,7 +199,6 @@ input:hover,select:hover{border-color:#6081a1}
  #inputs .asset-card label{font-size:0;gap:0}
  #inputs .asset-card input{font-size:15px}
  #inputs .asset-card .fields{grid-column:2}
- #inputs .input-tabs{max-width:360px}
  #inputs .excel{float:right;margin-top:9px}
  #inputs .excel[open]{float:none}
  #inputs .asset-card legend{grid-column:1}
@@ -272,10 +268,6 @@ input:hover,select:hover{border-color:#6081a1}
 #inputs #excelToggle[aria-expanded=true]{background:#184039}
 #inputs .excel{float:none;margin:0}
 #inputs .workbook{margin:0 0 12px}
-#inputs .input-tabs{max-width:none;border-bottom:1px solid var(--line);margin-bottom:16px;gap:4px}
-#inputs .input-tabs button{flex:none;min-height:36px;width:auto;background:transparent;border:0;border-radius:0;padding:6px 14px;font-size:14px;border-bottom:2px solid transparent}
-#inputs .input-tabs button[aria-selected=true]{color:var(--accent);border-color:currentColor}
-#rateSummary{font-size:12px;font-weight:400}
 #stock-panel{display:grid;grid-template-columns:minmax(0,1.17fr) minmax(0,1fr);gap:26px}
 .entryRight{min-width:0;border-left:1px solid var(--line);padding-left:25px}
 .entryLeft{min-width:0}
@@ -348,7 +340,6 @@ input:hover,select:hover{border-color:#6081a1}
  #keyHint{display:none}
  .feedback:has(#editNote:empty){display:none}
  .feedback{flex-basis:100%}
- #inputs .input-tabs button{padding:6px 9px}
  #inputs .assetTitle h3{font-size:14px}
  .entryTop{gap:10px}
  #inputs .schedule-actions{margin-left:auto}
@@ -398,7 +389,7 @@ input:hover,select:hover{border-color:#6081a1}
 </style>
 <main>
 <header class="page-header">
-<div class="brand"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#61e8c0"/><path d="M8 28V18h8v-6h8v9h8M8 32h24" stroke="#0d2930" fill="none" stroke-width="3"/></svg><h1>ELS Lab</h1><span>금리·주식 통합 시뮬레이터</span></div>
+<div class="brand"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#61e8c0"/><path d="M8 28V18h8v-6h8v9h8M8 32h24" stroke="#0d2930" fill="none" stroke-width="3"/></svg><h1>ELS Lab</h1><span>주식형 시뮬레이터</span></div>
 <a href="" download="ELS-시뮬레이터.html">시뮬레이터 HTML 다운로드</a>
 </header>
 <nav id="views" aria-label="분석 화면">
@@ -446,7 +437,7 @@ input:hover,select:hover{border-color:#6081a1}
 </section>
 <section id="compare" class="panel view detail-panel">
 <div class="row"><h2>시나리오 비교</h2><small>이 탭에서 최근 5회 보관</small><button class="secondary" id="compareCsv" disabled>↓ 비교 CSV</button><button class="secondary" id="clearHistory">기록 비우기</button></div>
-<div class="table-wrap"><table><thead><tr><th>계산</th><th>직전 대비 변경 조건</th><th>금리 모형</th><th>변동성 (%)</th><th>낙인 기준</th><th>평가액</th><th>조기상환</th><th>원금손실</th><th>조건</th></tr></thead><tbody id="historyRows"></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>계산</th><th>직전 대비 변경 조건</th><th>고정 이자율</th><th>변동성 (%)</th><th>낙인 기준</th><th>평가액</th><th>조기상환</th><th>원금손실</th><th>조건</th></tr></thead><tbody id="historyRows"></tbody></table></div>
 <p class="note">입력한 모형에서 얻은 경로 비율입니다. 실제 발생 확률과 다를 수 있습니다. 손실률은 할인 전 원금 기준입니다.</p>
 </section>
 <div id="inputs" class="view workspace">
@@ -474,16 +465,13 @@ input:hover,select:hover{border-color:#6081a1}
 </section>
 </details><form id="settings" class="settings-form" novalidate>
 <div id="missing-inputs" class="missing-inputs" hidden>
-<p id="missing-count" role="status"></p><button type="button" id="jump-missing">확인할 입력칸으로 이동</button>
+<p id="missing-count" role="status"></p>
+<div id="missing-groups"></div>
 </div>
-<div class="input-tabs" role="tablist" aria-label="입력 화면">
-<button type="button" role="tab" id="stock-tab" aria-controls="stock-panel" aria-selected="true">계약·주식 <span id="stock-missing" class="tab-count" hidden></span></button>
-<button type="button" role="tab" id="rate-tab" aria-controls="rate-panel" aria-selected="false" tabindex="-1">금리 <span id="rateSummary"></span><span id="rate-missing" class="tab-count" hidden></span></button>
-</div>
-<div id="stock-panel" role="tabpanel" aria-labelledby="stock-tab">
+<div id="stock-panel">
 <div class="entryLeft"><section class="input-group" aria-labelledby="contract-heading">
 <h3 id="contract-heading">계약 조건</h3>
-<div class="fields"><label>낙인 기준 (%)<input name="knockIn" type="number" min="0" max="100" step="0.01" value="55" required></label><label>경과기간 (년)<input name="elapsed" type="number" min="0" max="30" step="any" value="0" required></label><label>과거 낙인<select name="pastKI" required><option value="" disabled>선택하세요</option><option value="0" selected>미발생</option><option value="1">발생</option></select></label></div>
+<div class="fields"><label>낙인 기준 (%)<input name="knockIn" type="number" min="0" max="100" step="0.01" value="55" required></label><label>경과기간 (년)<input name="elapsed" type="number" min="0" max="30" step="any" value="0" required></label><label>과거 낙인<select name="pastKI" required><option value="" disabled>선택하세요</option><option value="0" selected>미발생</option><option value="1">발생</option></select></label><label>고정 무위험이자율 (연 %)<input name="rate" type="number" min="-20" max="100" step="0.01" value="3" required></label></div>
 </section>
 <section class="input-group" aria-labelledby="assets-heading">
 <div class="assetTitle"><h3 id="assets-heading">기초자산</h3><button class="secondary" id="atIssue" type="button">최초가 → 평가일 주가</button></div>
@@ -524,17 +512,6 @@ input:hover,select:hover{border-color:#6081a1}
 </div>
 <p class="help">마지막 회차가 만기입니다. 표에 직접 입력하거나 엑셀에서 3열을 복사해 붙여넣을 수 있습니다.</p></section>
 </div>
-<div id="rate-panel" role="tabpanel" aria-labelledby="rate-tab" hidden>
-<div class="fields">
-<label>금리 모형<select name="model" id="rate-model" required><option value="" disabled>선택하세요</option><option value="flat" selected>고정금리</option><option value="hw">Hull–White 1요인</option></select></label>
-<label>초기 연 무위험이자율 (%)<input name="rate" type="number" min="-20" max="100" step="0.01" value="3" required></label>
-<label id="speed-label">평균회귀 속도 a (1/년)<input name="speed" type="number" min="0" max="10" step="0.0001" value="0.1" required disabled></label>
-<label id="sigma-label">단기금리 변동성 (연 %p)<input name="sigma" type="number" min="0" max="20" step="0.01" value="1" required disabled></label>
-</div>
-<p>초기 수익률곡선은 평탄하게 설정합니다. Hull–White의 금리 충격과 주가 충격은 독립으로 가정합니다.</p>
-<h3>첫 번째 모의 단기금리 경로</h3>
-<canvas id="rate-chart" role="img" aria-label="경과 연수에 따른 연 단기금리"></canvas>
-</div>
 <div class="run-bar"><div class="feedback"><span id="editNote" role="status"></span><small id="keyHint">Enter로 아래 칸 이동 · Ctrl + Enter로 평가</small></div>
 <button type="submit">시뮬레이션 실행</button>
 <a id="results-link" href="#results-heading" hidden>결과 보기</a>
@@ -566,7 +543,7 @@ input:hover,select:hover{border-color:#6081a1}
 <p>평가일 현재 살아 있는 계약을 대상으로 합니다. 평가일 당일까지의 상환 판정은 완료된 것으로 처리하며 주가 경로는 평가일부터 시작합니다.</p>
 <p>마지막 회차가 만기입니다. 각 평가시점에 세 자산의 최초기준가격 대비 비율 중 최솟값을 입력한 회차별 상환기준과 비교합니다. 기준을 충족하면 원금과 보유기간에 해당하는 단리 쿠폰을 지급합니다.</p>
 <p>만기 기준을 밑돌아도 과거 이력과 모의 경로 모두에서 낙인이 없으면 원금과 쿠폰을 지급합니다. 낙인이 있고 만기 기준 미달이면 원금에 최저 가격 비율을 곱한 금액을 원금 한도로 지급합니다.</p>
-<p>연 252거래일을 적용합니다. 경로별 단기금리 적분은 일별 사다리꼴 근사로 계산해 주가 드리프트와 지급액 할인에 사용합니다. 입력 연수는 가장 가까운 거래일로 환산하며 지급일은 평가일과 같습니다.</p>
+<p>연 252거래일을 적용합니다. 주가 드리프트와 지급액 할인에는 고정 무위험이자율을 사용합니다. 입력 연수는 가장 가까운 거래일로 환산하며 지급일은 평가일과 같습니다.</p>
 </section>
 </div></main>
 <script>
@@ -639,17 +616,7 @@ function correlationWeights(rhoAB, rhoAC, rhoBC) {
   return { bWeight, cWeightB, cWeightC: Math.sqrt(Math.max(0, variance)) };
 }
 
-function rateDynamics(rate, speed, sigma, lastDay) {
-  const decay = Math.exp(-speed * timeStep);
-  const duration = (speed, time) => speed === 0 ? time : -Math.expm1(-speed * time) / speed;
-  const shock = sigma * Math.sqrt(duration(2 * speed, timeStep));
-  // 평탄한 초기 선도금리곡선에 맞추는 Hull–White 결정론적 이동항.
-  const baseline = Array.from({ length: lastDay + 1 }, (_, day) =>
-    rate + (sigma * duration(speed, day * timeStep)) ** 2 / 2);
-  return { decay, shock, baseline };
-}
-
-function simulate({ seed, count, assets, rhoAB, rhoAC, rate, speed, sigma, barriers, knockIn, coupons, elapsedDay, priorKI, dates }, weights) {
+function simulate({ seed, count, assets, rhoAB, rhoAC, rate, barriers, knockIn, coupons, elapsedDay, priorKI, dates }, weights) {
   const { bWeight, cWeightB, cWeightC } = weights;
   const random = randomGenerator(seed);
   const drift = assets.map(({ dividend, volatility }) => (-dividend - volatility ** 2 / 2) * timeStep);
@@ -658,8 +625,7 @@ function simulate({ seed, count, assets, rhoAB, rhoAC, rate, speed, sigma, barri
   const lastDay = dates.at(-1) - elapsedDay;
   const observationRounds = new Map(dates.map((day, i) => [day - elapsedDay, i]));
   const sample = [initial];
-  const rates = [[rate * 100]];
-  const { decay, shock, baseline } = rateDynamics(rate, speed, sigma, lastDay);
+  const dailyRate = rate * timeStep;
   const redemptions = barriers.map(() => ({ barrierMet: 0, noKnockIn: 0, knockInRedemption: 0, discountedSum: 0 }));
   let mean = 0, squaredDifference = 0, early = 0, loss = 0;
   const payments = new Float64Array(count);
@@ -667,7 +633,7 @@ function simulate({ seed, count, assets, rhoAB, rhoAC, rate, speed, sigma, barri
 
   for (let path = 0; path < count; path++) {
     let [a, b, c] = initial;
-    let knockedIn = priorKI || Math.min(a, b, c) <= knockIn, factor = 0, previousRate = rate, integratedRate = 0;
+    let knockedIn = priorKI || Math.min(a, b, c) <= knockIn;
     for (let day = 1; day <= lastDay; day++) {
       const radius = Math.sqrt(-2 * Math.log(1 - random()));
       const angle = 2 * Math.PI * random();
@@ -676,11 +642,6 @@ function simulate({ seed, count, assets, rhoAB, rhoAC, rate, speed, sigma, barri
       const secondRadius = Math.sqrt(-2 * Math.log(1 - random()));
       const secondAngle = 2 * Math.PI * random();
       const independentC = secondRadius * Math.cos(secondAngle);
-      factor = decay * factor + shock * secondRadius * Math.sin(secondAngle);
-      const shortRate = baseline[day] + factor;
-      const dailyRate = (previousRate + shortRate) * timeStep / 2;
-      integratedRate += dailyRate;
-      previousRate = shortRate;
       const zA = independentA;
       const zB = rhoAB * independentA + bWeight * independentB;
       const zC = rhoAC * independentA + cWeightB * independentB + cWeightC * independentC;
@@ -689,7 +650,6 @@ function simulate({ seed, count, assets, rhoAB, rhoAC, rate, speed, sigma, barri
       c *= Math.exp(dailyRate + drift[2] + diffusion[2] * zC);
       if (path === 0) {
         sample.push([a, b, c]);
-        rates.push([shortRate * 100]);
       }
 
       const worst = Math.min(a, b, c);
@@ -712,7 +672,7 @@ function simulate({ seed, count, assets, rhoAB, rhoAC, rate, speed, sigma, barri
       hits += Number(knockedIn);
       remaining += day;
       if (principalLoss) shortfall += 100 - payment;
-      const discounted = payment * Math.exp(-integratedRate);
+      const discounted = payment * Math.exp(-dailyRate * day);
       redemptions[round].discountedSum += discounted;
       const delta = discounted - mean;
       mean += delta / (path + 1);
@@ -721,7 +681,7 @@ function simulate({ seed, count, assets, rhoAB, rhoAC, rate, speed, sigma, barri
       break;
     }
   }
-  return { payments, hits, shortfall, remaining, mean, lastDay, elapsedDay, standardError: Math.sqrt(squaredDifference / (count - 1) / count), early, loss, redemptions, sample, rates, first };
+  return { payments, hits, shortfall, remaining, mean, lastDay, elapsedDay, standardError: Math.sqrt(squaredDifference / (count - 1) / count), early, loss, redemptions, sample, first };
 }
 
 function draw(chart, sample, colors, marker) {
@@ -735,10 +695,8 @@ function draw(chart, sample, colors, marker) {
   ctx.scale(scale, scale);
   const left = 54, right = width - 14, top = 16, bottom = height - 32;
   const values = sample.flat();
-  const isRate = marker === undefined;
-  const minimum = isRate ? Math.floor(Math.min(...values) * 2) / 2 - 0.25 : 0;
-  const maximum = isRate ? Math.ceil(Math.max(...values) * 2) / 2 + 0.25
-    : Math.ceil(Math.max(100, marker, ...values) / 25) * 25;
+  const minimum = 0;
+  const maximum = Math.ceil(Math.max(100, marker, ...values) / 25) * 25;
   const x = day => left + day / latest.lastDay * (right - left);
   const y = price => bottom - (price - minimum) / (maximum - minimum) * (bottom - top);
 
@@ -746,7 +704,7 @@ function draw(chart, sample, colors, marker) {
   ctx.fillStyle = "#b2c2d7";
   for (let tick = 0; tick <= 4; tick++) {
     const price = minimum + (maximum - minimum) * tick / 4;
-    ctx.fillText((isRate ? price.toFixed(2) : Math.round(price)) + "%", 2, y(price) + 4);
+    ctx.fillText((Math.round(price)) + "%", 2, y(price) + 4);
     ctx.strokeStyle = "#2b415e";
     ctx.beginPath();
     ctx.moveTo(left, y(price));
@@ -759,15 +717,13 @@ function draw(chart, sample, colors, marker) {
     ctx.fillText(((latest.elapsedDay + day) / daysPerYear).toFixed(2), x(day), height - 7);
   }
 
-  if (!isRate) {
-    ctx.strokeStyle = "#ffba83";
-    ctx.setLineDash([5, 5]);
-    ctx.beginPath();
-    ctx.moveTo(left, y(marker));
-    ctx.lineTo(right, y(marker));
-    ctx.stroke();
-    ctx.setLineDash([]);
-  }
+  ctx.strokeStyle = "#ffba83";
+  ctx.setLineDash([5, 5]);
+  ctx.beginPath();
+  ctx.moveTo(left, y(marker));
+  ctx.lineTo(right, y(marker));
+  ctx.stroke();
+  ctx.setLineDash([]);
 
   colors.forEach((color, asset) => {
     ctx.strokeStyle = color;
@@ -816,19 +772,11 @@ function renderRedemptions(redemptions, count, barriers, dates, elapsedDay) {
   document.getElementById("redemptions").replaceChildren(rows);
 }
 
-const stockPanel = document.getElementById("stock-panel");
-const ratePanel = document.getElementById("rate-panel");
-const stockTab = document.getElementById("stock-tab");
-const rateTab = document.getElementById("rate-tab");
-const rateChart = document.getElementById("rate-chart");
-const model = document.getElementById("rate-model");
 const submitButton = settings.querySelector('button[type="submit"]');
 let latest, latestKnockIn, inputRevision = 0;
 const staleResultMessage = "변경된 조건으로 다시 평가하세요.";
 const missingInputs = document.getElementById("missing-inputs");
 const missingCount = document.getElementById("missing-count");
-const stockMissing = document.getElementById("stock-missing");
-const rateMissing = document.getElementById("rate-missing");
 const resultState = document.getElementById("result-state");
 const resultsHeading = document.getElementById("results-heading");
 const resultsLink = document.getElementById("results-link");
@@ -850,13 +798,32 @@ function updateMissingInputs() {
       field.removeAttribute("aria-invalid");
     }
   }
-  const rateCount = invalid.filter(field => ratePanel.contains(field)).length;
-  const stockCount = invalid.length - rateCount;
-  stockMissing.hidden = !stockCount;
-  rateMissing.hidden = !rateCount;
-  stockMissing.textContent = stockCount + "개";
-  rateMissing.textContent = rateCount + "개";
-  const text = invalid.length ? "입력 확인 "+invalid.length+"개 · "+(invalid[0].validity.customError?invalid[0].validationMessage:invalid[0].closest("label").firstChild.textContent.trim()+" 값을 확인하세요.") : "";
+  const groups = new Map();
+  for (const field of invalid) {
+    const key = field.name;
+    const asset = key.match(/^(?:reference|spot|vol|dividend)([123])$/);
+    let group = "계약 조건";
+    if (asset) group = "기초자산 " + asset[1];
+    else if (key.startsWith("rho")) group = "상관계수";
+    else if (/^(time|coupon|barrier)/.test(key)) group = "상환 일정";
+    else if (key === "seed" || key === "count") group = "계산 설정";
+    if (!groups.has(group)) groups.set(group, []);
+    groups.get(group).push(field);
+  }
+  const buttons = [];
+  for (const [name, fields] of groups) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = name + " · " + fields.length + "개";
+    button.onclick = () => {
+      reveal(fields[0]);
+      fields[0].focus();
+      fields[0].scrollIntoView({block:"center"});
+    };
+    buttons.push(button);
+  }
+  document.getElementById("missing-groups").replaceChildren(...buttons);
+  const text = invalid.length ? "확인할 입력값 " + invalid.length + "개 · 항목을 선택하면 첫 오류로 이동합니다." + (invalid[0].validity.customError ? " " + invalid[0].validationMessage : "") : "";
   if (missingCount.textContent !== text) missingCount.textContent = text;
   missingInputs.hidden = !invalid.length;
   return invalid;
@@ -874,34 +841,15 @@ function markInputsChanged(event) {
 function drawCharts() {
   if (!latest) return;
   draw(chart, latest.sample, ["#67edcb", "#8cb5ff", "#f2aaff"], latestKnockIn);
-  draw(rateChart, latest.rates, ["#67edcb"]);
 }
 
-function showTab(panel) {
-  const showRate = panel === ratePanel;
-  stockPanel.hidden = showRate;
-  ratePanel.hidden = !showRate;
-  stockTab.setAttribute("aria-selected", String(!showRate));
-  rateTab.setAttribute("aria-selected", String(showRate));
-  stockTab.tabIndex = showRate ? -1 : 0;
-  rateTab.tabIndex = showRate ? 0 : -1;
-  drawCharts();
-}
-
-function updateModel() {
-  const useHullWhite = model.value === "hw";
-  for (const field of ["speed", "sigma"]) {
-    settings.elements.namedItem(field).disabled = !useHullWhite;
-    document.getElementById(field + "-label").hidden = !useHullWhite;
-  }
-}
 
 const byId = id => document.getElementById(id);
 const quick = byId("quick");
 let records = [], serial = 0, lastReport;
 async function compute(input, weights) {
   const code = "const daysPerYear=252,timeStep=1/252;\n" +
-    [randomGenerator, rateDynamics, simulate].join("\n") +
+    [randomGenerator, simulate].join("\n") +
     "\nonmessage=e=>postMessage(simulate(...e.data));";
   const url = URL.createObjectURL(new Blob([code], {type:"text/javascript"}));
   let worker;
@@ -921,9 +869,9 @@ async function compute(input, weights) {
 }
 function describeChanges(snapshot,old){
   const previous=new Map(old.snapshot);
-  const labels={seed:"시드",count:"경로 수",knockIn:"낙인 기준",elapsed:"경과 연수",pastKI:"과거 낙인",model:"금리 모형",rate:"금리",speed:"회귀 속도",sigma:"금리 변동성",rhoAB:"상관 1–2",rhoAC:"상관 1–3",rhoBC:"상관 2–3"};
+  const labels={seed:"시드",count:"경로 수",knockIn:"낙인 기준",elapsed:"경과 연수",pastKI:"과거 낙인",rate:"고정 이자율",rhoAB:"상관 1–2",rhoAC:"상관 1–3",rhoBC:"상관 2–3"};
   const names={spot:"주가",reference:"최초가",vol:"변동성",dividend:"배당률",barrier:"상환 기준",time:"연수",coupon:"쿠폰"};
-  const format=(key,v)=>({flat:"고정",hw:"Hull–White"})[v]??(key==="pastKI"?(v==="1"?"발생":"미발생"):v);
+  const format=(key,v)=>key==="pastKI"?(v==="1"?"발생":"미발생"):v;
   const differences=[];
   if(old.input.dates.length!==rounds)differences.push("회차 "+old.input.dates.length+" → "+rounds);
   for(const [key,v] of snapshot){
@@ -950,8 +898,6 @@ function showRecords(){
     button.onclick=()=>{
       resizeSchedule(p.dates.length);
       for(const [key,val] of snapshot) settings.elements.namedItem(key).value=val;
-      updateModel();
-      showTab(stockPanel);
       markInputsChanged();
       view("inputs");byId("settings-heading").focus();
       status.textContent="#"+id+" 조건을 불러왔습니다. 실행하면 결과가 갱신됩니다.";
@@ -962,7 +908,7 @@ function showRecords(){
 }
 byId("compareCsv").onclick=()=>{
   const fields=[...new Set(records.flatMap(r=>r.snapshot.map(([key])=>key)))];
-  saveRows([["계산","직전 대비 변경 조건","금리 모형","변동성(%)","낙인 기준","평가액","조기상환","원금손실",...fields],...records.map(r=>{
+  saveRows([["계산","직전 대비 변경 조건","고정 이자율","변동성(%)","낙인 기준","평가액","조기상환","원금손실",...fields],...records.map(r=>{
     const data=new Map(r.snapshot);
     return [r.id,r.changes,...r.metrics,...fields.map(k=>data.get(k)??"")];
   })],"ELS-comparison.csv");
@@ -976,8 +922,7 @@ function report(p,snapshot,r){
   byId("duration").textContent=years+"년";
   byId("severity").textContent=severity;
   byId("ki").textContent=pct(r.hits);
-  const modelName=new Map(snapshot).get("model")==="hw"?"Hull–White":"고정";
-  const metrics=[modelName+" "+annual(p.rate)+"%",p.assets.map(a=>annual(a.volatility)).join(" / "),p.knockIn+"%",r.mean.toFixed(2),pct(r.early),pct(r.loss)];
+  const metrics=[annual(p.rate)+"%",p.assets.map(a=>annual(a.volatility)).join(" / "),p.knockIn+"%",r.mean.toFixed(2),pct(r.early),pct(r.loss)];
   const id=++serial;
   byId("meta").textContent="#"+id+"  ·  "+metrics[0]+"  ·  시드 "+p.seed+"  ·  "+p.count.toLocaleString("ko-KR")+"개 경로";
   const bars=byId("bars");
@@ -1031,10 +976,9 @@ function saveRows(data,file){
 };
 
 function run(fromSubmit = false) {
-  if(pendingDraft()){view("inputs");showTab(stockPanel);note("상환 일정 초안을 적용하거나 취소한 뒤 평가하세요.",true);byId("series").focus();return}
+  if(pendingDraft()){view("inputs");note("상환 일정 초안을 적용하거나 취소한 뒤 평가하세요.",true);byId("series").focus();return}
   const [invalid] = updateMissingInputs();
   if (invalid) {
-    showTab(ratePanel.contains(invalid) ? ratePanel : stockPanel);
     reveal(invalid); invalid.focus();
     invalid.reportValidity();
     return;
@@ -1043,7 +987,7 @@ function run(fromSubmit = false) {
   const value = name => Number(data.get(name));
   const input = {
     seed: value("seed"), count: value("count"),
-    rate: value("rate") / 100, speed: value("speed"), sigma: value("sigma") / 100,
+    rate: value("rate") / 100,
     coupons: Array.from({ length: rounds }, (_, i) => value("coupon" + i) / 100), knockIn: value("knockIn"),
     rhoAB: value("rhoAB"), rhoAC: value("rhoAC"), rhoBC: value("rhoBC"),
     elapsedDay: Math.round(value("elapsed") * daysPerYear), priorKI: Boolean(value("pastKI")),
@@ -1106,35 +1050,13 @@ function run(fromSubmit = false) {
   }, 25);
 }
 
+settings.addEventListener("input", event => {
+  if (event.target.form === settings) markInputsChanged(event);
+});
 settings.addEventListener("submit", event => {
   event.preventDefault();
   if (!submitButton.disabled) run(true);
 });
-const inputTabs = [[stockTab, stockPanel], [rateTab, ratePanel]];
-inputTabs.forEach(([tab, panel], index) => {
-  tab.addEventListener("click", () => showTab(panel));
-  tab.addEventListener("keydown", event => {
-    const keys = { ArrowLeft: 1-index, ArrowRight: 1-index, Home: 0, End: 1 };
-    if (!Object.hasOwn(keys, event.key)) return;
-    const next = keys[event.key];
-    event.preventDefault();
-    const [nextTab, nextPanel] = inputTabs[next];
-    showTab(nextPanel);
-    nextTab.focus();
-  });
-});
-settings.addEventListener("input",e=>{if(e.target.form===settings)markInputsChanged(e)});
-model.addEventListener("change", () => {
-  updateModel();
-  updateMissingInputs();
-});
-document.getElementById("jump-missing").onclick = () => {
-  const [field] = updateMissingInputs();
-  if (field) {
-    showTab(ratePanel.contains(field) ? ratePanel : stockPanel);
-    reveal(field); field.focus();
-  }
-};
 
 const mappingMessage = document.getElementById("mapping-status");
 const sheetLayouts = (count = rounds) => [
@@ -1142,7 +1064,7 @@ const sheetLayouts = (count = rounds) => [
   ["기초자산", ["자산번호","최초기준가격","평가일 주가","연 변동성(%)","배당수익률(%)"], [1,2,3].map(i => [i,"reference"+i,"spot"+i,"vol"+i,"dividend"+i])],
   ["상관계수", ["1–2","1–3","2–3"], [["rhoAB","rhoAC","rhoBC"]]],
   ["상환일정", ["회차","발행 후 시점(년)","상환기준(%)","연 쿠폰(%)"], Array.from({length:count}, (_,i) => [i+1,"time"+i,"barrier"+i,"coupon"+i])],
-  ["금리", ["모형(flat 또는 hw)","초기 금리(%)","평균회귀 속도","금리 변동성(%p)"], [["model","rate","speed","sigma"]]]
+  ["금리", ["초기 금리(%)"], [["rate"]]]
 ];
 const fieldFor = key => settings.elements.namedItem(key);
 function validFieldValue(field, value) {
@@ -1358,7 +1280,6 @@ document.getElementById("import-book").onchange = async event => {
         }
       }
     }
-    updateModel();
     markInputsChanged();
     const issues = (invalid ? " · 잘못되거나 충돌한 값 " + invalid + "개" : "")
       + (skippedRows ? " · 자산번호·회차 확인이 필요한 행 " + skippedRows + "개" : "");
@@ -1372,7 +1293,6 @@ document.getElementById("import-book").onchange = async event => {
 };
 
 window.addEventListener("resize", drawCharts);
-updateModel();
 function view(id){
   document.querySelector(".overview").hidden=id==="inputs";
   for(const section of document.querySelectorAll(".view"))section.hidden=section.id!==id;
@@ -1429,7 +1349,7 @@ function distribution(r){
 }
 const signed=(n,d=2)=>Number(n.toFixed(d))===0?(0).toFixed(d):(n>0?"+":"")+n.toFixed(d);
 const vars={
-  spot:["전체 주가","%",5],vol:["전체 변동성","%p",2],rate:["초기 금리","%p",0.5],
+  spot:["전체 주가","%",5],vol:["전체 변동성","%p",2],
   rho:["전체 상관계수","",0.1],knockIn:["낙인 기준","%p",5],
   coupon:["전체 쿠폰","%p",1],barrier:["전체 상환기준","%p",2],dividend:["전체 배당률","%p",0.5]
 };
@@ -1595,7 +1515,7 @@ function sweep(){
   }
   update();
   if(!queue.length)return;
-  const code="const daysPerYear=252,timeStep=1/252;\n"+[randomGenerator,rateDynamics,simulate,metricsFor].join("\n")+"\nonmessage=e=>postMessage(metricsFor(simulate(e.data.q,e.data.w),e.data.q.count));";
+  const code="const daysPerYear=252,timeStep=1/252;\n"+[randomGenerator,simulate,metricsFor].join("\n")+"\nonmessage=e=>postMessage(metricsFor(simulate(e.data.q,e.data.w),e.data.q.count));";
   const url=URL.createObjectURL(new Blob([code],{type:"text/javascript"}));
   function local(){
     if(token!==generation||!queue.length)return;
@@ -1631,7 +1551,7 @@ byId("sweep").onclick=sweep;
 byId("applyCell").onclick=()=>{
   if(!selected?.job||selected.center||submitButton.disabled)return;
   for(const [key,value] of Object.entries(selected.job.values))fieldFor(key).value=value;
-  updateModel();markInputsChanged();run(true);
+  markInputsChanged();run(true);
 };
 byId("saveHeat").onclick=()=>{
   if(!base)return;
@@ -1683,7 +1603,7 @@ settings.addEventListener("focusout",()=>editingField=null);
 function loadState(snapshot){
   resizeSchedule(snapshot.rounds);
   for(const [key,value] of snapshot.fields)fieldFor(key).value=value;
-  updateModel();syncDraft();markInputsChanged();mappingMessage.textContent="";
+  syncDraft();markInputsChanged();mappingMessage.textContent="";
 }
 function moveEdit(from,to,message){
   if(!from.length)return;
@@ -1693,7 +1613,7 @@ function moveEdit(from,to,message){
 }
 byId("undoEdit").onclick=()=>moveEdit(undoList,redoList,"직전 변경을 취소했습니다.");
 byId("redoEdit").onclick=()=>moveEdit(redoList,undoList,"변경을 다시 적용했습니다.");
-byId("resetEdit").onclick=()=>{loadState(originalState);showTab(stockPanel);note("기본값을 복원했습니다.")};
+byId("resetEdit").onclick=()=>{loadState(originalState);note("기본값을 복원했습니다.")};
 const excelPanel=document.querySelector(".excel");
 byId("excelToggle").onclick=()=>{
   excelPanel.open=!excelPanel.open;
@@ -1742,8 +1662,6 @@ function syncDraft(){
   draftOrigin=draftString();draftSource=scheduleString();previewDraft();
 }
 function updateEntry(){
-  const rate=fieldFor("rate").value;
-  byId("rateSummary").textContent=(model.value==="hw"?"Hull–White":"고정")+" "+(rate||"—")+"%";
   if(draftSource!==scheduleString())syncDraft();else previewDraft();
   for(let i=1;i<=3;i++){
     const ref=fieldFor("reference"+i),spot=fieldFor("spot"+i);
@@ -1795,7 +1713,7 @@ function matrixFor(key){
 function parsePaste(raw,key){
   let s=raw.trim().replaceAll("−","-").replace(/\u00a0/g,"");
   if(s.endsWith("%")){
-    if(!/^(vol|dividend|barrier|coupon|rate|sigma|knockIn)/.test(key))return null;
+    if(!/^(vol|dividend|barrier|coupon|rate|knockIn)/.test(key))return null;
     s=s.slice(0,-1).trim();
   }
   if(/^[+-]?\d{1,3}(,\d{3})+(\.\d+)?$/.test(s))s=s.replaceAll(",","");

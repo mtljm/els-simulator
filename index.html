@@ -23,7 +23,9 @@ a{color:var(--accent);text-underline-offset:.2em}
 .workbook,.detail-panel{margin-top:16px}
 .workbook{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:9px 20px}
 .workbook h2{margin:0}
-.workbook details,.workbook #mapping-status{grid-column:1/-1}
+.workbook>details,.workbook>p{grid-column:1/-1;min-width:0;overflow-wrap:anywhere}
+.workbook>p{margin:0;font-size:.86rem;line-height:1.6}
+.workbook-actions>*{white-space:nowrap;justify-content:center}
 .workbook details>summary{cursor:pointer;font-size:.87rem;color:var(--muted)}
 .workbook details p,#mapping-status,.field-hint{font-size:.84rem}
 #mapping-status:empty{display:none}
@@ -93,7 +95,7 @@ canvas{display:block;width:100%;min-width:0;height:clamp(220px,32vw,310px)}
  main{padding:18px 10px}
  .panel{padding:13px}
  .workbook{grid-template-columns:minmax(0,1fr)}
- .workbook-actions>*{flex:1 1 120px}
+ .workbook-actions>*{flex:1 1 150px}
  .workbook-actions .button,.workbook-actions button{font-size:.83rem}
  .asset-grid,#schedule{grid-template-columns:minmax(0,1fr)}
  .results-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -462,12 +464,12 @@ input:hover,select:hover{border-color:#6081a1}
 <small role="status" id="bookStatus"></small></div>
 <form id="maker" hidden></form>
 <details class="excel"><summary hidden>엑셀 불러오기 · 양식 다운로드</summary><section class="panel workbook" aria-labelledby="workbook-heading">
-<h2 id="workbook-heading">엑셀 입력</h2>
-<p>여러 상품은 네 시트에 종목코드를, 공통정보에 종목명을 입력하세요. 종목별 수정값은 이 페이지를 열어 둔 동안 유지됩니다. 새 파일을 열거나 전체 평가를 시작하면 기존 비교 목록이 교체됩니다.</p>
+<h2 id="workbook-heading">엑셀 입출력</h2>
 <div class="workbook-actions">
 <label class="file-button button"><span>XML·XLSX 불러오기</span><input id="import-book" type="file" accept=".xml,.xlsx"></label>
 <button id="export-book" class="secondary" type="button">전체 조건 저장 (.xml)</button>
 </div>
+<p>여러 상품은 네 시트에 종목코드를, 공통정보에 종목명을 입력하세요. 종목별 수정값은 이 페이지를 열어 둔 동안 유지됩니다. 새 파일을 열거나 전체 평가를 시작하면 기존 비교 목록이 교체됩니다.</p>
 <p id="mapping-status" role="status"></p>
 <details id="workbook-help"><summary>양식 안내 및 빈칸 자동 채우기</summary>
 <p>시트명과 포함한 열 제목을 유지하고, % 열에는 8%를 숫자 8로 입력하세요. 가져온 파일에서 빠진 값은 빨간 입력칸에 채우세요.</p>

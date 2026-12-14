@@ -62,7 +62,6 @@ legend{padding:0 4px;color:var(--ink);font-size:.85rem;font-weight:700}
 .missing-inputs p{margin:0;color:#ffd5dc;font-size:.86rem}
 .missing-inputs button{background:#ffd5dc;color:#491728;font-size:.83rem}
 #missing-groups{display:flex;flex-wrap:wrap;gap:6px}
-#inputs .entryLeft [aria-labelledby="contract-heading"] .fields{grid-template-columns:repeat(2,minmax(0,1fr))}
 .settings-form :is(input,select)[aria-invalid=true]{border-color:#ff8297;background:#361b2a;color:#fff2f5}
 .settings-form :is(input,select)[aria-invalid=true]:focus{outline-color:#ffb0be}
 .result-summary{position:sticky;top:16px}
@@ -437,7 +436,7 @@ input:hover,select:hover{border-color:#6081a1}
 </section>
 <section id="compare" class="panel view detail-panel">
 <div class="row"><h2>시나리오 비교</h2><small>이 탭에서 최근 5회 보관</small><button class="secondary" id="compareCsv" disabled>↓ 비교 CSV</button><button class="secondary" id="clearHistory">기록 비우기</button></div>
-<div class="table-wrap"><table><thead><tr><th>계산</th><th>직전 대비 변경 조건</th><th>고정 이자율</th><th>변동성 (%)</th><th>낙인 기준</th><th>평가액</th><th>조기상환</th><th>원금손실</th><th>조건</th></tr></thead><tbody id="historyRows"></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>계산</th><th>직전 대비 변경 조건</th><th>변동성 (%)</th><th>낙인 기준</th><th>평가액</th><th>조기상환</th><th>원금손실</th><th>조건</th></tr></thead><tbody id="historyRows"></tbody></table></div>
 <p class="note">입력한 모형에서 얻은 경로 비율입니다. 실제 발생 확률과 다를 수 있습니다. 손실률은 할인 전 원금 기준입니다.</p>
 </section>
 <div id="inputs" class="view workspace">
@@ -471,7 +470,7 @@ input:hover,select:hover{border-color:#6081a1}
 <div id="stock-panel">
 <div class="entryLeft"><section class="input-group" aria-labelledby="contract-heading">
 <h3 id="contract-heading">계약 조건</h3>
-<div class="fields"><label>낙인 기준 (%)<input name="knockIn" type="number" min="0" max="100" step="0.01" value="55" required></label><label>경과기간 (년)<input name="elapsed" type="number" min="0" max="30" step="any" value="0" required></label><label>과거 낙인<select name="pastKI" required><option value="" disabled>선택하세요</option><option value="0" selected>미발생</option><option value="1">발생</option></select></label><label>고정 무위험이자율 (연 %)<input name="rate" type="number" min="-20" max="100" step="0.01" value="3" required></label></div>
+<div class="fields"><label>낙인 기준 (%)<input name="knockIn" type="number" min="0" max="100" step="0.01" value="55" required></label><label>경과기간 (년)<input name="elapsed" type="number" min="0" max="30" step="any" value="0" required></label><label>과거 낙인<select name="pastKI" required><option value="" disabled>선택하세요</option><option value="0" selected>미발생</option><option value="1">발생</option></select></label></div>
 </section>
 <section class="input-group" aria-labelledby="assets-heading">
 <div class="assetTitle"><h3 id="assets-heading">기초자산</h3><button class="secondary" id="atIssue" type="button">최초가 → 평가일 주가</button></div>
@@ -543,7 +542,7 @@ input:hover,select:hover{border-color:#6081a1}
 <p>평가일 현재 살아 있는 계약을 대상으로 합니다. 평가일 당일까지의 상환 판정은 완료된 것으로 처리하며 주가 경로는 평가일부터 시작합니다.</p>
 <p>마지막 회차가 만기입니다. 각 평가시점에 세 자산의 최초기준가격 대비 비율 중 최솟값을 입력한 회차별 상환기준과 비교합니다. 기준을 충족하면 원금과 보유기간에 해당하는 단리 쿠폰을 지급합니다.</p>
 <p>만기 기준을 밑돌아도 과거 이력과 모의 경로 모두에서 낙인이 없으면 원금과 쿠폰을 지급합니다. 낙인이 있고 만기 기준 미달이면 원금에 최저 가격 비율을 곱한 금액을 원금 한도로 지급합니다.</p>
-<p>연 252거래일을 적용합니다. 주가 드리프트와 지급액 할인에는 고정 무위험이자율을 사용합니다. 입력 연수는 가장 가까운 거래일로 환산하며 지급일은 평가일과 같습니다.</p>
+<p>연 252거래일을 적용합니다. 주가 드리프트와 지급액 할인에는 연 3% 고정 무위험이자율을 사용합니다. 입력 연수는 가장 가까운 거래일로 환산하며 지급일은 평가일과 같습니다.</p>
 </section>
 </div></main>
 <script>
@@ -869,7 +868,7 @@ async function compute(input, weights) {
 }
 function describeChanges(snapshot,old){
   const previous=new Map(old.snapshot);
-  const labels={seed:"시드",count:"경로 수",knockIn:"낙인 기준",elapsed:"경과 연수",pastKI:"과거 낙인",rate:"고정 이자율",rhoAB:"상관 1–2",rhoAC:"상관 1–3",rhoBC:"상관 2–3"};
+  const labels={seed:"시드",count:"경로 수",knockIn:"낙인 기준",elapsed:"경과 연수",pastKI:"과거 낙인",rhoAB:"상관 1–2",rhoAC:"상관 1–3",rhoBC:"상관 2–3"};
   const names={spot:"주가",reference:"최초가",vol:"변동성",dividend:"배당률",barrier:"상환 기준",time:"연수",coupon:"쿠폰"};
   const format=(key,v)=>key==="pastKI"?(v==="1"?"발생":"미발생"):v;
   const differences=[];
@@ -908,7 +907,7 @@ function showRecords(){
 }
 byId("compareCsv").onclick=()=>{
   const fields=[...new Set(records.flatMap(r=>r.snapshot.map(([key])=>key)))];
-  saveRows([["계산","직전 대비 변경 조건","고정 이자율","변동성(%)","낙인 기준","평가액","조기상환","원금손실",...fields],...records.map(r=>{
+  saveRows([["계산","직전 대비 변경 조건","변동성(%)","낙인 기준","평가액","조기상환","원금손실",...fields],...records.map(r=>{
     const data=new Map(r.snapshot);
     return [r.id,r.changes,...r.metrics,...fields.map(k=>data.get(k)??"")];
   })],"ELS-comparison.csv");
@@ -922,9 +921,9 @@ function report(p,snapshot,r){
   byId("duration").textContent=years+"년";
   byId("severity").textContent=severity;
   byId("ki").textContent=pct(r.hits);
-  const metrics=[annual(p.rate)+"%",p.assets.map(a=>annual(a.volatility)).join(" / "),p.knockIn+"%",r.mean.toFixed(2),pct(r.early),pct(r.loss)];
+  const metrics=[p.assets.map(a=>annual(a.volatility)).join(" / "),p.knockIn+"%",r.mean.toFixed(2),pct(r.early),pct(r.loss)];
   const id=++serial;
-  byId("meta").textContent="#"+id+"  ·  "+metrics[0]+"  ·  시드 "+p.seed+"  ·  "+p.count.toLocaleString("ko-KR")+"개 경로";
+  byId("meta").textContent="#"+id+"  ·  시드 "+p.seed+"  ·  "+p.count.toLocaleString("ko-KR")+"개 경로";
   const bars=byId("bars");
   bars.replaceChildren();
   const rows=[];
@@ -987,7 +986,7 @@ function run(fromSubmit = false) {
   const value = name => Number(data.get(name));
   const input = {
     seed: value("seed"), count: value("count"),
-    rate: value("rate") / 100,
+    rate: 0.03,
     coupons: Array.from({ length: rounds }, (_, i) => value("coupon" + i) / 100), knockIn: value("knockIn"),
     rhoAB: value("rhoAB"), rhoAC: value("rhoAC"), rhoBC: value("rhoBC"),
     elapsedDay: Math.round(value("elapsed") * daysPerYear), priorKI: Boolean(value("pastKI")),
@@ -1064,7 +1063,6 @@ const sheetLayouts = (count = rounds) => [
   ["기초자산", ["자산번호","최초기준가격","평가일 주가","연 변동성(%)","배당수익률(%)"], [1,2,3].map(i => [i,"reference"+i,"spot"+i,"vol"+i,"dividend"+i])],
   ["상관계수", ["1–2","1–3","2–3"], [["rhoAB","rhoAC","rhoBC"]]],
   ["상환일정", ["회차","발행 후 시점(년)","상환기준(%)","연 쿠폰(%)"], Array.from({length:count}, (_,i) => [i+1,"time"+i,"barrier"+i,"coupon"+i])],
-  ["금리", ["초기 금리(%)"], [["rate"]]]
 ];
 const fieldFor = key => settings.elements.namedItem(key);
 function validFieldValue(field, value) {
@@ -1380,7 +1378,7 @@ function shifted(p,snapshot,changes){
       values[key]=String(moved);
     }
   }
-  const q={...p,rate:values.rate/100,knockIn:+values.knockIn,rhoAB:+values.rhoAB,rhoAC:+values.rhoAC,rhoBC:+values.rhoBC,
+  const q={...p,knockIn:+values.knockIn,rhoAB:+values.rhoAB,rhoAC:+values.rhoAC,rhoBC:+values.rhoBC,
     assets:p.assets.map((a,i)=>({...a,spot:+values["spot"+(i+1)],volatility:values["vol"+(i+1)]/100,dividend:values["dividend"+(i+1)]/100})),
     barriers:p.dates.map((_,i)=>+values["barrier"+i]),coupons:p.dates.map((_,i)=>values["coupon"+i]/100)};
   const w=correlationWeights(q.rhoAB,q.rhoAC,q.rhoBC);
@@ -1713,7 +1711,7 @@ function matrixFor(key){
 function parsePaste(raw,key){
   let s=raw.trim().replaceAll("−","-").replace(/\u00a0/g,"");
   if(s.endsWith("%")){
-    if(!/^(vol|dividend|barrier|coupon|rate|knockIn)/.test(key))return null;
+    if(!/^(vol|dividend|barrier|coupon|knockIn)/.test(key))return null;
     s=s.slice(0,-1).trim();
   }
   if(/^[+-]?\d{1,3}(,\d{3})+(\.\d+)?$/.test(s))s=s.replaceAll(",","");

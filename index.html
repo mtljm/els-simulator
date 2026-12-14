@@ -379,7 +379,7 @@ input:hover,select:hover{border-color:#6081a1}
 #products{display:grid;grid-template-columns:minmax(150px,1fr) minmax(205px,1.6fr) auto auto auto auto;align-items:end;gap:10px;padding:14px;margin:12px 0;background:var(--control);border:1px solid var(--line);border-radius:12px}
 #products label{min-width:0}
 #products select,#products input{width:100%;min-width:0}
-#products a{color:var(--accent);padding:8px 0;font-size:14px;text-align:center}
+#inputs #localBook{color:var(--accent)}
 #inputs #products button{min-height:39px}
 #bookStatus{grid-column:1/-1;overflow-wrap:anywhere}
 #evaluatedProduct{color:var(--ink);font-weight:600;overflow-wrap:anywhere}
@@ -415,8 +415,7 @@ input:hover,select:hover{border-color:#6081a1}
 }
 @media(max-width:600px){
  #products{grid-template-columns:1fr 1fr 1.6fr;gap:8px;padding:10px}
- #products label:first-child,#products label,#products a{grid-column:1/-1;min-width:0}
- #products a{padding:4px 0;text-align:left}
+ #products label:first-child,#products label,#localBook{grid-column:1/-1;min-width:0}
  #products #batch{font-size:14px;padding:5px}
  #compare .row{display:grid;grid-template-columns:1fr 1fr}
  #compare .row h2,#recordCount{grid-column:1/-1}
@@ -505,7 +504,7 @@ input:hover,select:hover{border-color:#6081a1}
 <label>평가 종목<select id="product"></select></label>
 <button class="secondary" id="prevProduct">이전</button><button class="secondary" id="nextProduct">다음</button>
 <button id="batch">전체 평가</button>
-<a href="https://mtljm.github.io/els-simulator/ELS-sample.xlsx" download>샘플 엑셀 ↓</a>
+<button type="button" class="secondary" id="localBook">내 PC에서 엑셀 열기</button>
 <small role="status" id="bookStatus"></small></div>
 <form id="maker" hidden></form>
 <details class="excel"><summary hidden>엑셀 불러오기 · 양식 다운로드</summary><section class="panel workbook" aria-labelledby="workbook-heading">
@@ -1478,6 +1477,10 @@ lookup.onkeydown=e=>{
     if(match){picker.value=match.value;picker.onchange()}
   }
 };
+byId("localBook").onclick=()=>{
+  if(!excelPanel.open)byId("excelToggle").click();
+  byId("import-book").click();
+};
 let importRequest = 0;
 document.getElementById("import-book").onchange = async event => {
   const input = event.target, file = input.files[0];
@@ -1499,7 +1502,7 @@ document.getElementById("import-book").onchange = async event => {
     lookup.value="";
     selectProduct(products[0],false);
     const skipped=products.reduce((n,item)=>n+item.skippedRows,0);
-    mappingMessage.textContent=products.length+"종목 불러옴 · 첫 종목 입력값 "+selectedProduct.applied+"개 반영"
+    mappingMessage.textContent=file.name+" · "+products.length+"종목 불러옴 · 첫 종목 입력값 "+selectedProduct.applied+"개 반영"
       +(skipped?" · 제외된 행 "+skipped+"개":"");
   } catch (error) {
     if (request === importRequest) mappingMessage.textContent = "불러오기 실패 · " + error.message;

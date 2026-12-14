@@ -369,21 +369,10 @@ input:hover,select:hover{border-color:#6081a1}
  #inputs .editTools button.secondary{font-size:11px;padding:4px 1px;min-height:34px}
  #inputs .editTools button{white-space:nowrap}
  #inputs .entryLeft .fields label{font-size:11px}
- #inputs .asset-card{display:grid;grid-template-columns:54px 1fr;margin:0 0 7px;align-items:center}
- #inputs .asset-card .fields{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
- #inputs .asset-card .fields label{font-size:0;gap:0}
- #inputs .asset-card .fields input{font-size:14px;padding:5px 3px}
- #inputs .asset-card legend{font-size:10px;float:left;padding:0}
- #inputs .asset-card legend small{display:block;font-size:10px;margin:0}
- #inputs .assetHead{display:grid;grid-template-columns:54px repeat(4,minmax(0,1fr));align-items:end}
- #inputs .assetHead span{font-size:10px;line-height:1.4;white-space:normal}
- #inputs .assetHead span:not(:first-child){padding:0 2px}
  #inputs .gridLabels{grid-template-columns:54px repeat(3,minmax(0,1fr))}
  #inputs .round-card{grid-template-columns:54px 1fr}
  #inputs .round-card legend{font-size:10px}
  #inputs .schedule-header button{padding:5px;font-size:11px}
- #inputs .asset-grid{overflow:auto}
- #inputs .assetHead,#inputs .asset-card{min-width:306px}
  #inputs .run-bar #status{flex-basis:100%}
  #inputs .entryLeft .input-group+.input-group{margin-top:11px;padding-top:11px}
 }
@@ -392,6 +381,18 @@ input:hover,select:hover{border-color:#6081a1}
 #products select,#products input{width:100%;min-width:0}
 #products a{color:var(--accent);align-self:center}
 #bookStatus{flex-basis:100%;overflow-wrap:anywhere}
+#inputs .asset-card legend,#detail p,#offset,#meta,.changes{overflow-wrap:anywhere;min-width:0}
+#inputs .asset-card legend{max-width:100%;padding-right:5px}
+@media(max-width:700px){
+ #inputs .asset-grid{display:block;overflow:visible}
+ #inputs .assetHead{display:none}
+ #inputs .asset-card{display:block;min-width:0;margin:12px 0}
+ #inputs .asset-card legend{float:none;font-size:14px;margin-bottom:5px}
+ #inputs .asset-card legend small{display:inline;margin-left:8px;font-size:12px}
+ #inputs .asset-card .fields{grid-column:auto;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ #inputs .asset-card .fields label{font-size:12px;gap:3px}
+ #inputs .asset-card .fields input{font-size:16px;padding:6px}
+}
 </style>
 <main>
 <header class="page-header">
@@ -489,11 +490,11 @@ input:hover,select:hover{border-color:#6081a1}
 </section>
 <section class="input-group" aria-labelledby="assets-heading">
 <div class="assetTitle"><h3 id="assets-heading">기초자산</h3><button class="secondary" id="atIssue" type="button">최초가 → 평가일 주가</button></div>
-<p class="help">엑셀 표를 붙여넣을 수 있습니다. 자산명 아래는 최초가 대비 비율입니다.</p>
+<p class="help">엑셀 기초자산 시트의 ‘기초자산명’ 열을 불러옵니다. 비율은 최초가 대비 평가일 주가입니다.</p>
 <div class="asset-grid" data-grid="assets"><div class="assetHead"><span>자산</span><span>최초가</span><span>평가일 주가</span><span>연 변동성 (%)</span><span>연 배당률 (%)</span></div>
-<fieldset class="asset-card"><legend>기초자산 1</legend><div class="fields"><label>최초기준가격<input name="reference1" type="number" min="0.000001" max="1000000000000" step="any" value="100" required></label><label>평가일 주가<input name="spot1" type="number" min="0.000001" max="1000000000000" step="any" value="100" required></label><label>연 변동성 (%)<input name="vol1" type="number" min="0" max="200" step="0.1" value="25" required></label><label>연 배당수익률 (%)<input name="dividend1" type="number" min="0" max="100" step="0.01" value="1" required></label></div></fieldset>
-<fieldset class="asset-card"><legend>기초자산 2</legend><div class="fields"><label>최초기준가격<input name="reference2" type="number" min="0.000001" max="1000000000000" step="any" value="100" required></label><label>평가일 주가<input name="spot2" type="number" min="0.000001" max="1000000000000" step="any" value="100" required></label><label>연 변동성 (%)<input name="vol2" type="number" min="0" max="200" step="0.1" value="30" required></label><label>연 배당수익률 (%)<input name="dividend2" type="number" min="0" max="100" step="0.01" value="2" required></label></div></fieldset>
-<fieldset class="asset-card"><legend>기초자산 3</legend><div class="fields"><label>최초기준가격<input name="reference3" type="number" min="0.000001" max="1000000000000" step="any" value="100" required></label><label>평가일 주가<input name="spot3" type="number" min="0.000001" max="1000000000000" step="any" value="100" required></label><label>연 변동성 (%)<input name="vol3" type="number" min="0" max="200" step="0.1" value="35" required></label><label>연 배당수익률 (%)<input name="dividend3" type="number" min="0" max="100" step="0.01" value="1.5" required></label></div></fieldset>
+<fieldset class="asset-card"><legend><span id="assetLabel1">기초자산 1</span><input type="hidden" name="assetName1"></legend><div class="fields"><label>최초기준가격<input name="reference1" type="number" min="0.000001" max="1000000000000" step="any" value="100" required></label><label>평가일 주가<input name="spot1" type="number" min="0.000001" max="1000000000000" step="any" value="100" required></label><label>연 변동성 (%)<input name="vol1" type="number" min="0" max="200" step="0.1" value="25" required></label><label>연 배당수익률 (%)<input name="dividend1" type="number" min="0" max="100" step="0.01" value="1" required></label></div></fieldset>
+<fieldset class="asset-card"><legend><span id="assetLabel2">기초자산 2</span><input type="hidden" name="assetName2"></legend><div class="fields"><label>최초기준가격<input name="reference2" type="number" min="0.000001" max="1000000000000" step="any" value="100" required></label><label>평가일 주가<input name="spot2" type="number" min="0.000001" max="1000000000000" step="any" value="100" required></label><label>연 변동성 (%)<input name="vol2" type="number" min="0" max="200" step="0.1" value="30" required></label><label>연 배당수익률 (%)<input name="dividend2" type="number" min="0" max="100" step="0.01" value="2" required></label></div></fieldset>
+<fieldset class="asset-card"><legend><span id="assetLabel3">기초자산 3</span><input type="hidden" name="assetName3"></legend><div class="fields"><label>최초기준가격<input name="reference3" type="number" min="0.000001" max="1000000000000" step="any" value="100" required></label><label>평가일 주가<input name="spot3" type="number" min="0.000001" max="1000000000000" step="any" value="100" required></label><label>연 변동성 (%)<input name="vol3" type="number" min="0" max="200" step="0.1" value="35" required></label><label>연 배당수익률 (%)<input name="dividend3" type="number" min="0" max="100" step="0.01" value="1.5" required></label></div></fieldset>
 </div>
 </section>
 <section class="input-group" aria-labelledby="correlation-heading">
@@ -884,7 +885,7 @@ async function compute(input, weights) {
 function describeChanges(snapshot,old){
   const previous=new Map(old.snapshot);
   const labels={seed:"시드",count:"경로 수",knockIn:"낙인 기준",elapsed:"경과 연수",pastKI:"과거 낙인",rhoAB:"상관 1–2",rhoAC:"상관 1–3",rhoBC:"상관 2–3"};
-  const names={spot:"주가",reference:"최초가",vol:"변동성",dividend:"배당률",barrier:"상환 기준",time:"연수",coupon:"쿠폰"};
+  const names={assetName:"기초자산명",spot:"주가",reference:"최초가",vol:"변동성",dividend:"배당률",barrier:"상환 기준",time:"연수",coupon:"쿠폰"};
   const format=(key,v)=>key==="pastKI"?(v==="1"?"발생":"미발생"):v;
   const differences=[];
   if(old.input.dates.length!==rounds)differences.push("회차 "+old.input.dates.length+" → "+rounds);
@@ -966,6 +967,19 @@ function report(p,snapshot,r,product){
     col.append(track,last?"만기":(i+1)+"회");
     bars.append(col);
   });
+  const evaluated=new Map(snapshot);
+  for(let i=1;i<=3;i++){
+    const name=evaluated.get("assetName"+i);
+    const label=name ? i+" · "+name : "기초자산 "+i;
+    document.querySelector("#detail .asset-"+["a","b","c"][i-1]).textContent=label;
+    for(const [prefix,unit] of [["spot","주가"],["vol","변동성"]]){
+      const key=prefix+i;
+      vars[key][0]=label+" "+unit;
+      for(const axis of ["axisX","axisY"]){
+        byId(axis).querySelector('option[value="'+key+'"]').textContent=vars[key][0];
+      }
+    }
+  }
   const old=records[0];
   const changes=old?describeChanges(snapshot,old):"기준 조건";
   records.unshift({id,product,input:p,snapshot,metrics,changes});
@@ -1083,7 +1097,7 @@ settings.addEventListener("submit", event => {
 const mappingMessage = document.getElementById("mapping-status");
 const sheetLayouts = (count = rounds) => [
   ["공통정보", ["시드","경로 수","낙인 기준(%)","발행 후 경과(년)","과거 낙인(0 또는 1)"], [["seed","count","knockIn","elapsed","pastKI"]]],
-  ["기초자산", ["자산번호","최초기준가격","평가일 주가","연 변동성(%)","배당수익률(%)"], [1,2,3].map(i => [i,"reference"+i,"spot"+i,"vol"+i,"dividend"+i])],
+  ["기초자산", ["자산번호","기초자산명","최초기준가격","평가일 주가","연 변동성(%)","배당수익률(%)"], [1,2,3].map(i => [i,"assetName"+i,"reference"+i,"spot"+i,"vol"+i,"dividend"+i])],
   ["상관계수", ["1–2","1–3","2–3"], [["rhoAB","rhoAC","rhoBC"]]],
   ["상환일정", ["회차","발행 후 시점(년)","상환기준(%)","연 쿠폰(%)"], Array.from({length:count}, (_,i) => [i+1,"time"+i,"barrier"+i,"coupon"+i])],
 ];
@@ -1137,7 +1151,7 @@ document.getElementById("export-book").onclick = () => {
   }
   const sheets=tables.map(({name,data})=>{
     const xmlRows = data.map(row=>"<Row>"+row.map((value,col)=>{
-      const type = (!keyed || col>1) && value!=="" && Number.isFinite(Number(value)) ? "Number" : "String";
+      const type = data[0][col]!=="기초자산명" && (!keyed || col>1) && value!=="" && Number.isFinite(Number(value)) ? "Number" : "String";
       return '<Cell><Data ss:Type="'+type+'">'+escapeXml(value)+'</Data></Cell>';
     }).join("")+"</Row>").join("");
     return '<Worksheet ss:Name="'+name+'"><Table>'+xmlRows+'</Table></Worksheet>';
@@ -1234,7 +1248,8 @@ async function readXlsx(buffer) {
 }
 function workbookTable(sheets, name, headers) {
   const [header = [], ...rows] = (sheets.get(name) || []).filter(row => row.some(value => value !== ""));
-  const columns = headers.map(label => header.indexOf(label) === header.lastIndexOf(label) ? header.indexOf(label) : -1);
+  const titles=header.map(title=>name==="기초자산" && ["기초자산 명","자산명","기초자산"].includes(title) ? "기초자산명" : title);
+  const columns = headers.map(label => titles.indexOf(label) === titles.lastIndexOf(label) ? titles.indexOf(label) : -1);
   return { columns, rows };
 }
 
@@ -1780,6 +1795,8 @@ function updateEntry(){
   if(draftSource!==scheduleString())syncDraft();else previewDraft();
   for(let i=1;i<=3;i++){
     const ref=fieldFor("reference"+i),spot=fieldFor("spot"+i);
+    const assetName=fieldFor("assetName"+i).value;
+    byId("assetLabel"+i).textContent=assetName ? i+" · "+assetName : "기초자산 "+i;
     const legend=ref.closest("fieldset").querySelector("legend");
     let ratio=legend.querySelector("small");
     if(!ratio){ratio=document.createElement("small");legend.append(ratio)}

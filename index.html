@@ -385,6 +385,11 @@ input:hover,select:hover{border-color:#6081a1}
  #inputs .run-bar #status{flex-basis:100%}
  #inputs .entryLeft .input-group+.input-group{margin-top:11px;padding-top:11px}
 }
+#products{display:flex;flex-wrap:wrap;align-items:end;gap:10px;padding:14px;margin:12px 0;background:var(--control);border:1px solid var(--line);border-radius:12px}
+#products label{flex:1 1 200px;min-width:0}
+#products select,#products input{width:100%;min-width:0}
+#products a{color:var(--accent);align-self:center}
+#bookStatus{flex-basis:100%;overflow-wrap:anywhere}
 </style>
 <main>
 <header class="page-header">
@@ -435,7 +440,7 @@ input:hover,select:hover{border-color:#6081a1}
 <p class="note">각 구간은 하한을 포함하고 상한을 제외합니다. 수익률은 발행 원금 대비 누적 수익률입니다. 분위수는 모의 수익률을 낮은 순서로 정렬한 뒤 해당 순위의 값으로 계산합니다. 원금은 표시 금액에만 반영됩니다.</p>
 </section>
 <section id="compare" class="panel view detail-panel">
-<div class="row"><h2>시나리오 비교</h2><small>이 탭에서 최근 5회 보관</small><button class="secondary" id="compareCsv" disabled>↓ 비교 CSV</button><button class="secondary" id="clearHistory">기록 비우기</button></div>
+<div class="row"><h2>시나리오 비교</h2><span id="batchResult" role="status"></span><small>최근 평가 결과 · 최소 5회 보관</small><button class="secondary" id="compareCsv" disabled>↓ 비교 CSV</button><button class="secondary" id="clearHistory">기록 비우기</button></div>
 <div class="table-wrap"><table><thead><tr><th>계산</th><th>직전 대비 변경 조건</th><th>변동성 (%)</th><th>낙인 기준</th><th>평가액</th><th>조기상환</th><th>원금손실</th><th>조건</th></tr></thead><tbody id="historyRows"></tbody></table></div>
 <p class="note">입력한 모형에서 얻은 경로 비율입니다. 실제 발생 확률과 다를 수 있습니다. 손실률은 할인 전 원금 기준입니다.</p>
 </section>
@@ -448,12 +453,20 @@ input:hover,select:hover{border-color:#6081a1}
 <button type="button" class="secondary" id="redoEdit" disabled>↷ 다시 실행</button>
 <button type="button" class="secondary" id="resetEdit">기본값 복원</button>
 <button type="button" class="secondary" id="excelToggle" aria-expanded="false">엑셀 입출력</button><button type="submit" form="settings" id="launch">평가 실행</button>
-</div></div><form id="maker" hidden></form>
+</div></div><div id="products">
+<label>종목 검색<input type="search" id="lookup" placeholder="종목코드 또는 종목명"></label>
+<label>평가 종목<select id="product"></select></label>
+<button class="secondary" id="prevProduct">이전</button><button class="secondary" id="nextProduct">다음</button>
+<button id="batch">전체 평가</button>
+<a href="https://mtljm.github.io/els-simulator/ELS-sample.xlsx" download>샘플 엑셀 ↓</a>
+<small role="status" id="bookStatus"></small></div>
+<form id="maker" hidden></form>
 <details class="excel"><summary hidden>엑셀 불러오기 · 양식 다운로드</summary><section class="panel workbook" aria-labelledby="workbook-heading">
 <h2 id="workbook-heading">엑셀 입력</h2>
+<p>여러 상품은 네 시트에 종목코드를, 공통정보에 종목명을 입력하세요. 종목별 수정값은 이 페이지를 열어 둔 동안 유지됩니다. 새 파일을 열거나 전체 평가를 시작하면 기존 비교 목록이 교체됩니다.</p>
 <div class="workbook-actions">
 <label class="file-button button"><span>XML·XLSX 불러오기</span><input id="import-book" type="file" accept=".xml,.xlsx"></label>
-<button id="export-book" class="secondary" type="button">현재 조건 저장 (.xml)</button>
+<button id="export-book" class="secondary" type="button">전체 조건 저장 (.xml)</button>
 </div>
 <p id="mapping-status" role="status"></p>
 <details id="workbook-help"><summary>양식 안내 및 빈칸 자동 채우기</summary>
@@ -883,11 +896,11 @@ function describeChanges(snapshot,old){
 }
 function showRecords(){
   byId("historyRows").replaceChildren();
-  for(const {id,input:p,snapshot,metrics,changes} of records){
+  for(const {id,product,input:p,snapshot,metrics,changes} of records){
     const row = byId("historyRows").insertRow();
     const name = document.createElement("th");
     name.scope="row";
-    name.textContent = "#"+id;
+    name.textContent = "#"+id+" "+productLabel(product);
     row.append(name);
     const info=row.insertCell();info.className="changes";info.textContent=changes;
     for(const v of metrics) row.insertCell().textContent=v;
@@ -895,6 +908,9 @@ function showRecords(){
     button.className="secondary";
     button.textContent="불러오기";
     button.onclick=()=>{
+      if(!products.includes(product)){note("이전 파일의 결과입니다. 해당 파일을 다시 열어 주세요.",true);return}
+      lookup.value="";
+      if(!selectProduct(product))return;
       resizeSchedule(p.dates.length);
       for(const [key,val] of snapshot) settings.elements.namedItem(key).value=val;
       markInputsChanged();
@@ -907,13 +923,13 @@ function showRecords(){
 }
 byId("compareCsv").onclick=()=>{
   const fields=[...new Set(records.flatMap(r=>r.snapshot.map(([key])=>key)))];
-  saveRows([["계산","직전 대비 변경 조건","변동성(%)","낙인 기준","평가액","조기상환","원금손실",...fields],...records.map(r=>{
+  saveRows([["계산","종목코드","종목명","직전 대비 변경 조건","변동성(%)","낙인 기준","평가액","조기상환","원금손실",...fields],...records.map(r=>{
     const data=new Map(r.snapshot);
-    return [r.id,r.changes,...r.metrics,...fields.map(k=>data.get(k)??"")];
+    return [r.id,r.product.code,r.product.name,r.changes,...r.metrics,...fields.map(k=>data.get(k)??"")];
   })],"ELS-comparison.csv");
 };
 byId("clearHistory").onclick=()=>{ records=[];showRecords() };
-function report(p,snapshot,r){
+function report(p,snapshot,r,product){
   const pct=n=>(100*n/p.count).toFixed(1)+"%";
   const annual=n=>Number((n*100).toFixed(3));
   const years=(r.remaining/p.count/daysPerYear).toFixed(2);
@@ -923,7 +939,7 @@ function report(p,snapshot,r){
   byId("ki").textContent=pct(r.hits);
   const metrics=[p.assets.map(a=>annual(a.volatility)).join(" / "),p.knockIn+"%",r.mean.toFixed(2),pct(r.early),pct(r.loss)];
   const id=++serial;
-  byId("meta").textContent="#"+id+"  ·  시드 "+p.seed+"  ·  "+p.count.toLocaleString("ko-KR")+"개 경로";
+  byId("meta").textContent=productLabel(product)+" · #"+id+"  ·  시드 "+p.seed+"  ·  "+p.count.toLocaleString("ko-KR")+"개 경로";
   const bars=byId("bars");
   bars.replaceChildren();
   const rows=[];
@@ -950,10 +966,10 @@ function report(p,snapshot,r){
   });
   const old=records[0];
   const changes=old?describeChanges(snapshot,old):"기준 조건";
-  records.unshift({id,input:p,snapshot,metrics,changes});
-  records.length=Math.min(records.length,5);
-  showRecords();
-  lastReport=[
+  records.unshift({id,product,input:p,snapshot,metrics,changes});
+  records.length=Math.min(records.length,Math.max(5,products.length));
+  if(!batching)showRecords();
+  lastReport=[["종목코드","종목명"],[product.code,product.name],
     ["계산 번호","평가액","표준오차","경로 수","조기상환 수","손실 수","낙인 수","평균 잔존기간(년)","손실 시 평균 손실률"],
     [id,r.mean,r.standardError,p.count,r.early,r.loss,r.hits,years,severity],[],
     ["회차","발행 후 거래일","상환 기준(%)","연 쿠폰(%)","기준 충족","미낙인 만기","낙인 기준미달","총 상환","손실 수","평가액 기여분"],
@@ -966,7 +982,7 @@ byId("csv").onclick=()=>{
   saveRows(lastReport,"ELS-"+serial+".csv");
 };
 function saveRows(data,file){
-  const csv=data.map(row=>row.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(",")).join("\r\n");
+  const csv=data.map(row=>row.map(v=>'"'+String(v).replace(/^([=+@-])/, typeof v==="string" && !Number.isFinite(Number(v)) ? "'$1" : "$1").replaceAll('"','""')+'"').join(",")).join("\r\n");
   const a=document.createElement("a");
   a.href=URL.createObjectURL(new Blob(["\ufeff",csv],{type:"text/csv;charset=utf-8"}));
   a.download=file;
@@ -975,6 +991,8 @@ function saveRows(data,file){
 };
 
 function run(fromSubmit = false) {
+  const product=selectedProduct;
+  if(!batching)byId("batchResult").textContent="";
   if(pendingDraft()){view("inputs");note("상환 일정 초안을 적용하거나 취소한 뒤 평가하세요.",true);byId("series").focus();return}
   const [invalid] = updateMissingInputs();
   if (invalid) {
@@ -1013,12 +1031,13 @@ function run(fromSubmit = false) {
   setResultState("pending","계산 중…");
   if (!latest) setResultState("pending", "계산 중…");
   status.textContent = "계산 중…";
-  setTimeout(async () => {
+  return new Promise(resolve=>setTimeout(async () => {
+    let success=false;
     try {
       latest = await compute(input, weights);
-      report(input,snapshot,latest);
+      report(input,snapshot,latest,product);
       distribution(latest);
-      if(revision===inputRevision) startBase(input,snapshot,latest);
+      if(!batching && revision===inputRevision) startBase(input,snapshot,latest);
       document.getElementById("price").textContent = latest.mean.toFixed(2);
       document.getElementById("error").textContent = latest.standardError.toFixed(3);
       document.getElementById("early").textContent = (100 * latest.early / input.count).toFixed(1) + "%";
@@ -1031,6 +1050,7 @@ function run(fromSubmit = false) {
       latestKnockIn = input.knockIn;
       drawCharts();
       resultsLink.hidden = false;
+      success=true;
       const current = revision === inputRevision;
       setResultState(current ? "current" : "stale", current ? "현재 입력 기준" : "이전 계산 결과");
       if (current && fromSubmit) {
@@ -1045,8 +1065,9 @@ function run(fromSubmit = false) {
       console.error(error);
     } finally {
       submitButton.disabled = quick.disabled = byId("launch").disabled = false;
+      resolve(success);
     }
-  }, 25);
+  }, 25));
 }
 
 settings.addEventListener("input", event => {
@@ -1098,10 +1119,23 @@ document.getElementById("fill-blanks").onclick = () => {
 const escapeXml = text => String(text).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
 document.getElementById("export-book").onclick = () => {
   if(pendingDraft()){note("저장 전에 상환 일정 초안을 적용하거나 취소하세요.",true);return}
-  const sheets = sheetLayouts().map(([name,headers,rows])=>{
-    const data = [headers,...rows.map(row=>row.map(key=>typeof key==="number" ? key : fieldFor(key).value))];
-    const xmlRows = data.map(row=>"<Row>"+row.map(value=>{
-      const type = value!=="" && Number.isFinite(Number(value)) ? "Number" : "String";
+  selectedProduct.state=readState();
+  const keyed=!!selectedProduct.code;
+  const tables=sheetLayouts().map(([name,headers])=>({
+    name, data:[keyed?["종목코드","종목명",...headers]:headers]
+  }));
+  for(const item of products){
+    const fields=new Map(item.state.fields);
+    sheetLayouts(item.state.rounds).forEach(([,,rows],i)=>{
+      for(const row of rows){
+        const values=row.map(key=>typeof key==="number"?key:fields.get(key));
+        tables[i].data.push(keyed?[item.code,item.name,...values]:values);
+      }
+    });
+  }
+  const sheets=tables.map(({name,data})=>{
+    const xmlRows = data.map(row=>"<Row>"+row.map((value,col)=>{
+      const type = (!keyed || col>1) && value!=="" && Number.isFinite(Number(value)) ? "Number" : "String";
       return '<Cell><Data ss:Type="'+type+'">'+escapeXml(value)+'</Data></Cell>';
     }).join("")+"</Row>").join("");
     return '<Worksheet ss:Name="'+name+'"><Table>'+xmlRows+'</Table></Worksheet>';
@@ -1245,14 +1279,107 @@ function mapSheets(sheets, count) {
       });
     }
   }
-  if (!values.size) throw Error("인식한 시트와 열에서 가져올 값이 없습니다. 자산번호와 회차를 확인하세요.");
+  if (!values.size && !sheets.get("공통정보")?.some(row=>row.includes("종목코드"))) throw Error("인식한 시트와 열에서 가져올 값이 없습니다. 자산번호와 회차를 확인하세요.");
   return { values, skippedRows };
 }
 
+const picker=byId("product"), lookup=byId("lookup"), bookStatus=byId("bookStatus");
+let products=[], selectedProduct, batching=false;
+function productLabel(item){
+  return item.code ? item.code+" · "+item.name : item.name;
+}
+function groupWorkbook(sheets){
+  const tables=sheetLayouts().map(([name])=>{
+    const [header=[],...rows]=(sheets.get(name)||[]).filter(row=>row.some(Boolean));
+    return {name,header,rows};
+  });
+  if(!tables.some(t=>t.header.includes("종목코드"))){
+    return [{code:"",name:"단일 상품",sheets}];
+  }
+  const groups=new Map();
+  for(const {name,header,rows} of tables){
+    const key=header.indexOf("종목코드"), title=header.indexOf("종목명");
+    if(rows.length && (key<0 || key!==header.lastIndexOf("종목코드")))
+      throw Error(name+" 시트의 종목코드 열을 확인하세요.");
+    for(const row of rows){
+      const code=row[key]?.trim();
+      if(!code)throw Error(name+" 시트에 종목코드가 없는 행이 있습니다.");
+      if(!groups.has(code))groups.set(code,{code,name:"",sheets:new Map()});
+      const item=groups.get(code);
+      if(name==="공통정보" && item.sheets.has(name))throw Error("공통정보 종목코드 중복 · "+code);
+      if(row[title]){
+        if(item.name && item.name!==row[title])throw Error("종목명 불일치 · "+code);
+        item.name=row[title];
+      }
+      if(!item.sheets.has(name))item.sheets.set(name,[header]);
+      item.sheets.get(name).push(row);
+    }
+  }
+  if(!groups.size)throw Error("상품 데이터가 없습니다.");
+  return [...groups.values()];
+}
+function parseProduct({code,name,sheets}){
+  const count=importedRoundCount(sheets);
+  const {values,skippedRows}=mapSheets(sheets,count);
+  const fields=[];
+  let applied=0;
+  for(const [,,rows] of sheetLayouts(count)){
+    for(const key of rows.flat()){
+      if(typeof key!=="string")continue;
+      const value=values.get(key);
+      const field=fieldFor(key)||fieldFor(key.replace(/\d+$/,"0"));
+      const valid=validFieldValue(field,value);
+      if(valid)applied++;
+      fields.push([key,valid?value:""]);
+    }
+  }
+  return {code,name:name||"이름 없음",state:{rounds:count,fields},applied,skippedRows};
+}
+function filterProducts(){
+  const term=lookup.value.trim().toLowerCase();
+  const matches=products.filter(item=>productLabel(item).toLowerCase().includes(term));
+  picker.replaceChildren(...matches.map(item=>new Option(productLabel(item),item.code)));
+  picker.value=selectedProduct.code;
+  if(picker.selectedIndex<0)picker.add(new Option(matches.length?"종목 선택":"검색 결과 없음","",true,true),0);
+  picker.disabled=!matches.length;
+  byId("prevProduct").disabled=picker.selectedIndex<=0 || !matches.includes(selectedProduct) || matches[0]===selectedProduct;
+  byId("nextProduct").disabled=!matches.length || matches.at(-1)===selectedProduct;
+  byId("batch").disabled=products.length<2;
+  bookStatus.textContent="선택 · "+productLabel(selectedProduct)+" ｜ 검색 "+matches.length+" / 전체 "+products.length+"종목";
+}
+function selectProduct(item,save=true){
+  if(save && pendingDraft()){note("상환 일정 초안을 적용하거나 취소하세요.",true);filterProducts();return false}
+  if(save)selectedProduct.state=readState();
+  selectedProduct=item;
+  loadState(item.state);
+  undoList.length=redoList.length=0;
+  updateTools();
+  filterProducts();
+  return true;
+}
+lookup.oninput=filterProducts;
+picker.onchange=()=>{
+  const item=products.find(item=>item.code===picker.value);
+  if(item)selectProduct(item);
+};
+function stepProduct(delta){
+  picker.selectedIndex+=delta;
+  picker.onchange();
+}
+byId("prevProduct").onclick=()=>stepProduct(-1);
+byId("nextProduct").onclick=()=>stepProduct(1);
+lookup.onkeydown=e=>{
+  if(e.key==="Enter"){
+    e.preventDefault();
+    const match=[...picker.options].find(o=>o.value);
+    if(match){picker.value=match.value;picker.onchange()}
+  }
+};
 let importRequest = 0;
 document.getElementById("import-book").onchange = async event => {
   const input = event.target, file = input.files[0];
   if (!file) return;
+  if(submitButton.disabled || pendingDraft()){input.value="";note("계산 또는 일정 편집을 마친 뒤 불러오세요.",true);return}
   const request = ++importRequest; const revisionAtRead=inputRevision;
   try {
     if (file.size > 8000000) throw Error("8MB 이하의 입력 양식을 사용하세요.");
@@ -1260,29 +1387,17 @@ document.getElementById("import-book").onchange = async event => {
       ? await readXlsx(await file.arrayBuffer())
       : readXmlSheets(parseXml(await file.text()));
     if (request !== importRequest) return;
-    if(revisionAtRead!==inputRevision)throw Error("읽는 동안 조건이 바뀌었습니다. 파일을 다시 선택하세요.");
-    const count = importedRoundCount(sheets);
-    const { values, skippedRows } = mapSheets(sheets, count);
-    resizeSchedule(count);
-    let applied = 0, invalid = 0;
-    for (const [, , rows] of sheetLayouts()) {
-      for (const row of rows) {
-        for (const key of row) {
-          if (typeof key !== "string") continue;
-          const field = fieldFor(key);
-          const value = values.get(key);
-          const valid = validFieldValue(field, value);
-          field.value = valid ? value : "";
-          if (valid) applied++;
-          else if (values.has(key)) invalid++;
-        }
-      }
-    }
-    markInputsChanged();
-    const issues = (invalid ? " · 잘못되거나 충돌한 값 " + invalid + "개" : "")
-      + (skippedRows ? " · 자산번호·회차 확인이 필요한 행 " + skippedRows + "개" : "");
-    mappingMessage.textContent = "입력값 " + applied + "개 반영" + issues
-      + (missingInputs.hidden ? ". 시뮬레이션 실행을 눌러 평가하세요." : ". 빨간 입력칸을 확인하세요.");
+    if(submitButton.disabled || batching || revisionAtRead!==inputRevision)throw Error("읽는 동안 조건이 바뀌었습니다. 파일을 다시 선택하세요.");
+    const parsed=groupWorkbook(sheets).map(parseProduct);
+    products=parsed;
+    records=[];
+    showRecords();
+    byId("batchResult").textContent="";
+    lookup.value="";
+    selectProduct(products[0],false);
+    const skipped=products.reduce((n,item)=>n+item.skippedRows,0);
+    mappingMessage.textContent=products.length+"종목 불러옴 · 첫 종목 입력값 "+selectedProduct.applied+"개 반영"
+      +(skipped?" · 제외된 행 "+skipped+"개":"");
   } catch (error) {
     if (request === importRequest) mappingMessage.textContent = "불러오기 실패 · " + error.message;
   } finally {
@@ -1768,6 +1883,35 @@ syncDraft();updateTools();
 
 resultsLink.onclick=e=>{e.preventDefault();view("heat");window.scrollTo(0,0)};
 
+products=[{code:"DEMO001",name:"기본 샘플 1호",state:originalState}];
+selectedProduct=products[0];
+filterProducts();
+byId("batch").onclick=async()=>{
+  if(submitButton.disabled || pendingDraft()){note("계산 또는 일정 편집을 마친 뒤 실행하세요.",true);return}
+  const initial=selectedProduct;
+  initial.state=readState();
+  const errors=[];
+  records=[];
+  batching=true;
+  const controls=[settings,byId("products"),byId("views"),byId("import-book"),document.querySelector(".editTools"),quick,excelPanel];
+  controls.forEach(el=>el.inert=true);
+  try{
+    for(const [index,item] of products.entries()){
+      selectProduct(item,false);
+      bookStatus.textContent="평가 중 "+(index+1)+" / "+products.length+" · "+productLabel(item);
+      if(updateMissingInputs().length || !(await run()))errors.push(productLabel(item));
+    }
+  }finally{
+    batching=false;
+    showRecords();
+    controls.forEach(el=>el.inert=false);
+    selectProduct(initial,false);
+  }
+  const message="평가 완료 "+(products.length-errors.length)+" / "+products.length+"종목"+(errors.length?" · 확인 필요 "+errors.join(", "):"");
+  bookStatus.textContent=message;
+  byId("batchResult").textContent=message;
+  view("compare");
+};
 view("inputs");summaries();
 
 

@@ -110,7 +110,7 @@ main{max-width:1200px}
 h1{font-size:26px;letter-spacing:-1px}
 h2{font-size:19px}
 .row h2,.row h3,.row p{margin:0}
-.row .actions,#clearHistory{margin-left:auto}
+.row .actions{margin-left:auto}
 button:hover,.button:hover{filter:brightness(1.2)}
 button.secondary,.button{border-color:#364b63}
 .actions button{padding:9px 16px}
@@ -136,7 +136,7 @@ button.secondary,.button{border-color:#364b63}
 .foot a{text-decoration:none}
 .workspace{display:block}
 #clearHistory,#historyRows button{min-height:32px;font-size:13px;padding:4px 9px}
-#historyRows tr:first-child th{color:var(--accent)}
+
 .note{margin:12px 0 0}
 @media(max-width:920px){.analysis{grid-template-columns:minmax(0,1fr)}.plot{border:0;padding:0}.kpis{grid-template-columns:repeat(4,1fr)}}
 @media(max-width:700px){.kpis{grid-template-columns:repeat(2,1fr);gap:16px 6px}.kpis strong{font-size:25px}.kpis small{font-size:11px}.actions,.foot span{width:100%}.actions button{flex:auto;padding:7px}.brand span{font-size:12px}.brand{gap:8px}.row{gap:8px}.col{min-width:46px}.overview{padding:16px}.page-header{margin-bottom:12px}.page-header a{font-size:12px}.plot small{font-size:11px}.analysis{gap:20px}.asset-grid{grid-template-columns:1fr}}
@@ -251,7 +251,7 @@ input:hover,select:hover{border-color:#6081a1}
  #heat{padding:12px}
  input,select{font-size:16px}
 }
-.changes{min-width:172px;max-width:235px;white-space:normal;text-align:left;font-size:13px;color:var(--muted)}
+
 #compareCsv{margin-left:auto;min-height:32px;font-size:13px;padding:4px 9px}
 #clearHistory{margin-left:0}
 #matrix button{font-variant-numeric:tabular-nums}
@@ -376,11 +376,52 @@ input:hover,select:hover{border-color:#6081a1}
  #inputs .run-bar #status{flex-basis:100%}
  #inputs .entryLeft .input-group+.input-group{margin-top:11px;padding-top:11px}
 }
-#products{display:flex;flex-wrap:wrap;align-items:end;gap:10px;padding:14px;margin:12px 0;background:var(--control);border:1px solid var(--line);border-radius:12px}
-#products label{flex:1 1 200px;min-width:0}
+#products{display:grid;grid-template-columns:minmax(150px,1fr) minmax(205px,1.6fr) auto auto auto auto;align-items:end;gap:10px;padding:14px;margin:12px 0;background:var(--control);border:1px solid var(--line);border-radius:12px}
+#products label{min-width:0}
 #products select,#products input{width:100%;min-width:0}
-#products a{color:var(--accent);align-self:center}
-#bookStatus{flex-basis:100%;overflow-wrap:anywhere}
+#products a{color:var(--accent);padding:8px 0;font-size:14px;text-align:center}
+#inputs #products button{min-height:39px}
+#bookStatus{grid-column:1/-1;overflow-wrap:anywhere}
+#evaluatedProduct{color:var(--ink);font-weight:600;overflow-wrap:anywhere}
+#result-state{overflow-wrap:anywhere}
+#result-state[data-state=stale]{background:#422d22;border-radius:6px;padding:4px 9px}
+#compare .row{gap:8px}
+#recordCount{margin-right:auto}
+#batchResult:not(:empty),#emptyHistory{background:var(--control);border-radius:10px;padding:12px 16px;margin:14px 0;font-size:14px}
+#batchResult{color:var(--accent)}
+#batchResult button{display:block;max-width:100%;text-align:left;margin-top:8px;font-size:14px;white-space:normal;color:#ffc495;border-color:#805337;overflow-wrap:anywhere}
+#compare table{margin-top:10px}
+#compare th,#compare td{padding:10px 7px}
+#historyRows th{white-space:normal;overflow-wrap:anywhere;min-width:130px;max-width:280px}
+#historyRows th small{display:block;font-weight:400}
+#historyRows td:first-of-type{color:var(--accent);font-weight:700}
+#historyRows .changes{white-space:normal;text-align:left;font-size:13px;color:var(--muted);width:16%}
+.changes summary{cursor:pointer;color:var(--ink)}
+.changes p{margin:6px 0 0}
+@media(max-width:960px){
+ #products{grid-template-columns:auto auto 1fr auto}
+ #products label{grid-column:span 2}
+ #products label:first-child{grid-column:1/3;min-width:160px}
+ #compare table,#historyRows{display:block;margin:0}
+ #compare thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ #historyRows tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;gap:12px 4px;border:1px solid var(--line);border-radius:12px;padding:13px;margin-top:12px;background:var(--control)}
+ #historyRows tr th,#historyRows tr td{padding:0;border:0;text-align:left;white-space:normal;overflow-wrap:anywhere}
+ #historyRows tr th{grid-column:1/-1;max-width:none;position:static;background:transparent;border-bottom:1px solid var(--line);padding-bottom:8px;font-size:16px}
+ #historyRows td[data-label]{font-size:16px;font-weight:600}
+ #historyRows td[data-label]::before{content:attr(data-label);display:block;font-weight:400;font-size:12px;color:var(--muted)}
+ #historyRows td[data-label="변동성 (%)"]{grid-column:span 2}
+ #historyRows tr .changes{grid-column:span 2;width:auto}
+ #historyRows button{width:100%;min-height:38px}
+}
+@media(max-width:600px){
+ #products{grid-template-columns:1fr 1fr 1.6fr;gap:8px;padding:10px}
+ #products label:first-child,#products label,#products a{grid-column:1/-1;min-width:0}
+ #products a{padding:4px 0;text-align:left}
+ #products #batch{font-size:14px;padding:5px}
+ #compare .row{display:grid;grid-template-columns:1fr 1fr}
+ #compare .row h2,#recordCount{grid-column:1/-1}
+ #compareCsv,#clearHistory{margin:0;min-height:38px}
+}
 #inputs .asset-card legend,#detail p,#offset,#meta,.changes{overflow-wrap:anywhere;min-width:0}
 #inputs .asset-card legend{max-width:100%;padding-right:5px}
 @media(max-width:700px){
@@ -405,6 +446,7 @@ input:hover,select:hover{border-color:#6081a1}
 
 <aside class="panel overview">
 <div class="row"><h2 id="results-heading" tabindex="-1">평가 요약</h2>
+<span id="evaluatedProduct"></span>
 <p id="result-state" role="status" class="result-state">계산 준비 중</p>
 <div class="actions"><button id="csv" class="secondary" disabled>↓ 결과 CSV</button><button form="settings" type="submit" id="quick">평가 실행</button></div></div>
 <div class="analysis">
@@ -443,8 +485,10 @@ input:hover,select:hover{border-color:#6081a1}
 <p class="note">각 구간은 하한을 포함하고 상한을 제외합니다. 수익률은 발행 원금 대비 누적 수익률입니다. 분위수는 모의 수익률을 낮은 순서로 정렬한 뒤 해당 순위의 값으로 계산합니다. 원금은 표시 금액에만 반영됩니다.</p>
 </section>
 <section id="compare" class="panel view detail-panel">
-<div class="row"><h2>시나리오 비교</h2><span id="batchResult" role="status"></span><small>최근 평가 결과 · 최소 5회 보관</small><button class="secondary" id="compareCsv" disabled>↓ 비교 CSV</button><button class="secondary" id="clearHistory">기록 비우기</button></div>
-<div class="table-wrap"><table><thead><tr><th>계산</th><th>직전 대비 변경 조건</th><th>변동성 (%)</th><th>낙인 기준</th><th>평가액</th><th>조기상환</th><th>원금손실</th><th>조건</th></tr></thead><tbody id="historyRows"></tbody></table></div>
+<div class="row"><h2>시나리오 비교</h2><small id="recordCount"></small><button class="secondary" id="compareCsv" disabled>↓ 비교 CSV</button><button class="secondary" id="clearHistory" disabled>기록 비우기</button></div>
+<div id="batchResult" role="status"></div>
+<p id="emptyHistory" hidden>비교할 결과가 없습니다. 조건 입력에서 종목을 평가하세요.</p>
+<div class="table-wrap"><table id="history"><thead><tr><th>평가 종목</th><th>평가액</th><th>조기상환</th><th>원금손실</th><th>낙인 기준</th><th>변동성 (%)</th><th>직전 대비</th><th>조건</th></tr></thead><tbody id="historyRows"></tbody></table></div>
 <p class="note">입력한 모형에서 얻은 경로 비율입니다. 실제 발생 확률과 다를 수 있습니다. 손실률은 할인 전 원금 기준입니다.</p>
 </section>
 <div id="inputs" class="view workspace">
@@ -457,7 +501,7 @@ input:hover,select:hover{border-color:#6081a1}
 <button type="button" class="secondary" id="resetEdit">기본값 복원</button>
 <button type="button" class="secondary" id="excelToggle" aria-expanded="false">엑셀 입출력</button><button type="submit" form="settings" id="launch">평가 실행</button>
 </div></div><div id="products">
-<label>종목 검색<input type="search" id="lookup" placeholder="종목코드 또는 종목명"></label>
+<label>종목 검색<input type="search" id="lookup" placeholder="종목코드 또는 종목명" enterkeyhint="search"></label>
 <label>평가 종목<select id="product"></select></label>
 <button class="secondary" id="prevProduct">이전</button><button class="secondary" id="nextProduct">다음</button>
 <button id="batch">전체 평가</button>
@@ -799,7 +843,8 @@ const compactLayout = window.matchMedia("(max-width: 920px)");
 
 function setResultState(state, label) {
   resultState.dataset.state = state;
-  resultState.textContent = label;
+  resultState.textContent = state==="stale" && latest ? label+" · 현재 선택 "+productLabel(selectedProduct) : label;
+  quick.textContent = state==="stale" ? "선택 종목 평가" : "평가 실행";
 }
 
 function updateMissingInputs() {
@@ -861,7 +906,7 @@ function drawCharts() {
 
 const byId = id => document.getElementById(id);
 const quick = byId("quick");
-let records = [], serial = 0, lastReport;
+let records = [], serial = 0, displayedId, lastReport;
 async function compute(input, weights) {
   const code = "const daysPerYear=252,timeStep=1/252;\n" +
     [randomGenerator, simulate].join("\n") +
@@ -903,25 +948,39 @@ function showRecords(){
     const row = byId("historyRows").insertRow();
     const name = document.createElement("th");
     name.scope="row";
-    name.textContent = "#"+id+" "+productLabel(product);
+    const code=document.createElement("small");
+    code.textContent="#"+id+(product.code?" · "+product.code:"");
+    name.append(product.name,code);
     row.append(name);
-    const info=row.insertCell();info.className="changes";info.textContent=changes;
-    for(const v of metrics) row.insertCell().textContent=v;
+    for(const index of [2,3,4,1,0]){
+      const cell=row.insertCell();
+      cell.dataset.label=byId("history").tHead.rows[0].cells[cell.cellIndex].textContent;
+      cell.textContent=metrics[index];
+    }
+    const info=row.insertCell();
+    info.className="changes";
+    if(changes.includes(" → ")){
+      const fold=document.createElement("details"),title=document.createElement("summary"),body=document.createElement("p");
+      title.textContent=changes.split(" · ")[0]+" 대비 변경";
+      body.textContent=changes.slice(changes.indexOf(" · ")+3);
+      fold.append(title,body);
+      info.append(fold);
+    }else info.textContent=changes;
     const button=document.createElement("button");
     button.className="secondary";
     button.textContent="불러오기";
+    button.setAttribute("aria-label","#"+id+" "+product.name+" 조건 불러오기");
     button.onclick=()=>{
-      if(!products.includes(product)){note("이전 파일의 결과입니다. 해당 파일을 다시 열어 주세요.",true);return}
-      lookup.value="";
-      if(!selectProduct(product))return;
-      resizeSchedule(p.dates.length);
-      for(const [key,val] of snapshot) settings.elements.namedItem(key).value=val;
-      markInputsChanged();
-      view("inputs");byId("settings-heading").focus();
+      if(!openProduct(product))return;
+      loadState({rounds:p.dates.length,fields:snapshot});
+      byId("settings-heading").focus();
       status.textContent="#"+id+" 조건을 불러왔습니다. 실행하면 결과가 갱신됩니다.";
     };
     row.insertCell().append(button);
   }
+  byId("history").hidden=!records.length;
+  byId("emptyHistory").hidden=!!records.length;
+  byId("recordCount").textContent="최근 "+records.length+"건 · 최대 "+Math.max(5,products.length)+"건 보관";
   byId("compareCsv").disabled=byId("clearHistory").disabled=!records.length;
 }
 byId("compareCsv").onclick=()=>{
@@ -931,8 +990,18 @@ byId("compareCsv").onclick=()=>{
     return [r.id,r.product.code,r.product.name,r.changes,...r.metrics,...fields.map(k=>data.get(k)??"")];
   })],"ELS-comparison.csv");
 };
-byId("clearHistory").onclick=()=>{ records=[];showRecords() };
-function report(p,snapshot,r,product){
+byId("clearHistory").onclick=()=>{ records=[];byId("batchResult").replaceChildren();showRecords() };
+function recordResult(p,snapshot,r,product){
+  const pct=n=>(100*n/p.count).toFixed(1)+"%";
+  const metrics=[p.assets.map(a=>Number((a.volatility*100).toFixed(3))).join(" / "),p.knockIn+"%",r.mean.toFixed(2),pct(r.early),pct(r.loss)];
+  const changes=records.length?describeChanges(snapshot,records[0]):"기준 조건";
+  const record={id:++serial,product,input:p,snapshot,metrics,changes};
+  records.unshift(record);
+  records.length=Math.min(records.length,Math.max(5,products.length));
+  if(!batching)showRecords();
+  return record;
+}
+function report(p,snapshot,r,product,id){
   const pct=n=>(100*n/p.count).toFixed(1)+"%";
   const annual=n=>Number((n*100).toFixed(3));
   const years=(r.remaining/p.count/daysPerYear).toFixed(2);
@@ -940,9 +1009,8 @@ function report(p,snapshot,r,product){
   byId("duration").textContent=years+"년";
   byId("severity").textContent=severity;
   byId("ki").textContent=pct(r.hits);
-  const metrics=[p.assets.map(a=>annual(a.volatility)).join(" / "),p.knockIn+"%",r.mean.toFixed(2),pct(r.early),pct(r.loss)];
-  const id=++serial;
-  byId("meta").textContent=productLabel(product)+" · #"+id+"  ·  시드 "+p.seed+"  ·  "+p.count.toLocaleString("ko-KR")+"개 경로";
+  byId("evaluatedProduct").textContent=productLabel(product);
+  byId("meta").textContent="#"+id+"  ·  시드 "+p.seed+"  ·  "+p.count.toLocaleString("ko-KR")+"개 경로";
   const bars=byId("bars");
   bars.replaceChildren();
   const rows=[];
@@ -980,11 +1048,6 @@ function report(p,snapshot,r,product){
       }
     }
   }
-  const old=records[0];
-  const changes=old?describeChanges(snapshot,old):"기준 조건";
-  records.unshift({id,product,input:p,snapshot,metrics,changes});
-  records.length=Math.min(records.length,Math.max(5,products.length));
-  if(!batching)showRecords();
   lastReport=[["종목코드","종목명"],[product.code,product.name],
     ["계산 번호","평가액","표준오차","경로 수","조기상환 수","손실 수","낙인 수","평균 잔존기간(년)","손실 시 평균 손실률"],
     [id,r.mean,r.standardError,p.count,r.early,r.loss,r.hits,years,severity],[],
@@ -995,7 +1058,7 @@ function report(p,snapshot,r,product){
   byId("csv").textContent="↓ #"+id+" 결과 CSV";
 }
 byId("csv").onclick=()=>{
-  saveRows(lastReport,"ELS-"+serial+".csv");
+  saveRows(lastReport,"ELS-"+displayedId+".csv");
 };
 function saveRows(data,file){
   const csv=data.map(row=>row.map(v=>'"'+String(v).replace(/^([=+@-])/, typeof v==="string" && !Number.isFinite(Number(v)) ? "'$1" : "$1").replaceAll('"','""')+'"').join(",")).join("\r\n");
@@ -1006,6 +1069,26 @@ function saveRows(data,file){
   setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 };
 
+function displayResult({input,snapshot,product,id},result,current){
+  displayedId=id;
+  latest=result;
+  report(input,snapshot,latest,product,id);
+  distribution(latest);
+  if(current)startBase(input,snapshot,latest);
+  document.getElementById("price").textContent = latest.mean.toFixed(2);
+  document.getElementById("error").textContent = latest.standardError.toFixed(3);
+  document.getElementById("early").textContent = (100 * latest.early / input.count).toFixed(1) + "%";
+  document.getElementById("loss").textContent = (100 * latest.loss / input.count).toFixed(1) + "%";
+  const { years, payment, knockedIn, atMaturity, principalLoss } = latest.first;
+  const outcome = principalLoss ? "손실 상환" : atMaturity ? "만기 상환" : "조기상환";
+  document.getElementById("path-summary").textContent =
+    years + "년 차 " + outcome + " · 지급액 " + payment.toFixed(2) + " · 낙인 " + (knockedIn ? "발생" : "미발생");
+  renderRedemptions(latest.redemptions, input.count, input.barriers, input.dates, input.elapsedDay);
+  latestKnockIn = input.knockIn;
+  drawCharts();
+  resultsLink.hidden = false;
+  setResultState(current?"current":"stale",current?"현재 입력 기준":"이전 계산 결과");
+}
 function run(fromSubmit = false) {
   const product=selectedProduct;
   if(!batching)byId("batchResult").textContent="";
@@ -1045,30 +1128,16 @@ function run(fromSubmit = false) {
   const snapshot = Array.from(settings.querySelectorAll('[name]'), f=>[f.name,f.value]);
   submitButton.disabled = quick.disabled = byId("launch").disabled = true;
   setResultState("pending","계산 중…");
-  if (!latest) setResultState("pending", "계산 중…");
   status.textContent = "계산 중…";
   return new Promise(resolve=>setTimeout(async () => {
     let success=false;
     try {
-      latest = await compute(input, weights);
-      report(input,snapshot,latest,product);
-      distribution(latest);
-      if(!batching && revision===inputRevision) startBase(input,snapshot,latest);
-      document.getElementById("price").textContent = latest.mean.toFixed(2);
-      document.getElementById("error").textContent = latest.standardError.toFixed(3);
-      document.getElementById("early").textContent = (100 * latest.early / input.count).toFixed(1) + "%";
-      document.getElementById("loss").textContent = (100 * latest.loss / input.count).toFixed(1) + "%";
-      const { years, payment, knockedIn, atMaturity, principalLoss } = latest.first;
-      const outcome = principalLoss ? "손실 상환" : atMaturity ? "만기 상환" : "조기상환";
-      document.getElementById("path-summary").textContent =
-        years + "년 차 " + outcome + " · 지급액 " + payment.toFixed(2) + " · 낙인 " + (knockedIn ? "발생" : "미발생");
-      renderRedemptions(latest.redemptions, input.count, input.barriers, input.dates, input.elapsedDay);
-      latestKnockIn = input.knockIn;
-      drawCharts();
-      resultsLink.hidden = false;
-      success=true;
-      const current = revision === inputRevision;
-      setResultState(current ? "current" : "stale", current ? "현재 입력 기준" : "이전 계산 결과");
+      const result=await compute(input,weights);
+      const record=recordResult(input,snapshot,result,product);
+      success={record,result};
+      if(batching)return;
+      const current=revision===inputRevision;
+      displayResult(record,result,current);
       if (current && fromSubmit) {
         if(!byId("inputs").hidden)view("heat"); resultsHeading.focus({preventScroll:true}); window.scrollTo(0,0);
       }
@@ -1076,6 +1145,7 @@ function run(fromSubmit = false) {
         ? "시드 " + input.seed + " · " + input.count.toLocaleString("ko-KR") + "개 경로 계산 완료"
         : staleResultMessage;
     } catch (error) {
+      success=false;
       setResultState("stale", latest ? "계산 실패 · 이전 결과" : "계산 실패");
       status.textContent = "계산 중 오류가 발생했습니다.";
       console.error(error);
@@ -1357,12 +1427,19 @@ function filterProducts(){
   const matches=products.filter(item=>productLabel(item).toLowerCase().includes(term));
   picker.replaceChildren(...matches.map(item=>new Option(productLabel(item),item.code)));
   picker.value=selectedProduct.code;
-  if(picker.selectedIndex<0)picker.add(new Option(matches.length?"종목 선택":"검색 결과 없음","",true,true),0);
+  if(picker.selectedIndex<0){
+    const current=new Option("현재 · "+productLabel(selectedProduct),"",true,true);
+    current.disabled=true;
+    picker.add(current,0);
+  }
   picker.disabled=!matches.length;
   byId("prevProduct").disabled=picker.selectedIndex<=0 || !matches.includes(selectedProduct) || matches[0]===selectedProduct;
   byId("nextProduct").disabled=!matches.length || matches.at(-1)===selectedProduct;
   byId("batch").disabled=products.length<2;
-  bookStatus.textContent="선택 · "+productLabel(selectedProduct)+" ｜ 검색 "+matches.length+" / 전체 "+products.length+"종목";
+  const selection="선택 · "+productLabel(selectedProduct);
+  bookStatus.textContent=term
+    ? (matches.length?"검색 "+matches.length+"건 · Enter로 첫 종목 선택":"검색 결과 없음")+" ｜ "+selection
+    : selection+" ｜ 전체 "+products.length+"종목";
 }
 function selectProduct(item,save=true){
   if(save && pendingDraft()){note("상환 일정 초안을 적용하거나 취소하세요.",true);filterProducts();return false}
@@ -1371,7 +1448,16 @@ function selectProduct(item,save=true){
   loadState(item.state);
   undoList.length=redoList.length=0;
   updateTools();
-  filterProducts();
+  if(!batching)filterProducts();
+  return true;
+}
+function openProduct(item){
+  view("inputs");
+  lookup.value="";
+  if(!selectProduct(item)){
+    byId("series").focus();
+    return false;
+  }
   return true;
 }
 lookup.oninput=filterProducts;
@@ -1386,9 +1472,9 @@ function stepProduct(delta){
 byId("prevProduct").onclick=()=>stepProduct(-1);
 byId("nextProduct").onclick=()=>stepProduct(1);
 lookup.onkeydown=e=>{
-  if(e.key==="Enter"){
+  if(e.key==="Enter" && !e.isComposing){
     e.preventDefault();
-    const match=[...picker.options].find(o=>o.value);
+    const match=[...picker.options].find(o=>!o.disabled);
     if(match){picker.value=match.value;picker.onchange()}
   }
 };
@@ -1424,7 +1510,7 @@ document.getElementById("import-book").onchange = async event => {
 
 window.addEventListener("resize", drawCharts);
 function view(id){
-  document.querySelector(".overview").hidden=id==="inputs";
+  document.querySelector(".overview").hidden=id==="inputs" || id==="compare";
   for(const section of document.querySelectorAll(".view"))section.hidden=section.id!==id;
   for(const btn of byId("views").children)btn.setAttribute("aria-pressed",String(btn.dataset.to===id));
   if(id==="detail"||id==="inputs") drawCharts();
@@ -1547,7 +1633,7 @@ function resetMatrix(){
 }
 function startBase(p,snapshot,r){
   base={p,snapshot,m:metricsFor(r,p.count)};
-  byId("heatBase").textContent="#"+serial+" · 셀당 "+p.count.toLocaleString("ko-KR")+"개 경로";
+  byId("heatBase").textContent="#"+displayedId+" · 셀당 "+p.count.toLocaleString("ko-KR")+"개 경로";
   prepare(true);
 }
 function prepare(auto=false){
@@ -1688,7 +1774,7 @@ byId("saveHeat").onclick=()=>{
   const a=axis("X"),b=axis("Y");
   const data=[["가로 변화량 · "+vars[a][0]+" ("+vars[a][1]+")","세로 변화량 · "+vars[b][0]+" ("+vars[b][1]+")","평가액","평가액 변화","표준오차","원금손실(%)","조기상환(%)","낙인(%)","평균 잔존기간(년)","상태"]];
   for(const {x,y,m,center} of cells)data.push(m?[x,y,m.mean,m.mean-base.m.mean,m.error,m.loss,m.early,m.hits,m.term,center?"기준":"완료"]:[x,y,"","","","","","","","제외"]);
-  saveRows([...data,[],["기준 조건","값"],...base.snapshot],"ELS-heatmap-"+serial+".csv");
+  saveRows([...data,[],["기준 조건","값"],...base.snapshot],"ELS-heatmap-"+displayedId+".csv");
 };
 for(const k of ["X","Y"]){
   const el=byId("axis"+k);
@@ -1905,11 +1991,13 @@ resultsLink.onclick=e=>{e.preventDefault();view("heat");window.scrollTo(0,0)};
 products=[{code:"DEMO001",name:"기본 샘플 1호",state:originalState}];
 selectedProduct=products[0];
 filterProducts();
+showRecords();
 byId("batch").onclick=async()=>{
   if(submitButton.disabled || pendingDraft()){note("계산 또는 일정 편집을 마친 뒤 실행하세요.",true);return}
   const initial=selectedProduct;
   initial.state=readState();
   const errors=[];
+  let chosen;
   records=[];
   batching=true;
   const controls=[settings,byId("products"),byId("views"),byId("import-book"),document.querySelector(".editTools"),quick,excelPanel];
@@ -1918,7 +2006,10 @@ byId("batch").onclick=async()=>{
     for(const [index,item] of products.entries()){
       selectProduct(item,false);
       bookStatus.textContent="평가 중 "+(index+1)+" / "+products.length+" · "+productLabel(item);
-      if(updateMissingInputs().length || !(await run()))errors.push(productLabel(item));
+      const invalid=updateMissingInputs();
+      const completed=!invalid.length && await run();
+      if(!completed)errors.push({item,count:invalid.length});
+      else if(item===initial)chosen=completed;
     }
   }finally{
     batching=false;
@@ -1926,10 +2017,28 @@ byId("batch").onclick=async()=>{
     controls.forEach(el=>el.inert=false);
     selectProduct(initial,false);
   }
-  const message="평가 완료 "+(products.length-errors.length)+" / "+products.length+"종목"+(errors.length?" · 확인 필요 "+errors.join(", "):"");
-  bookStatus.textContent=message;
-  byId("batchResult").textContent=message;
+  if(chosen){
+    displayResult(chosen.record,chosen.result,true);
+    status.textContent="전체 평가 완료 · 선택 종목의 결과를 표시합니다.";
+  }
+  const summary=byId("batchResult");
+  summary.textContent="평가 완료 "+records.length+" / "+products.length+"종목"+(errors.length?" · 확인 필요 "+errors.length+"종목":"");
+  for(const {item,count} of errors){
+    const button=document.createElement("button");
+    button.className="secondary";
+    button.textContent=productLabel(item)+" · "+(count?"입력 "+count+"개 확인":"계산 실패 · 조건 확인")+" →";
+    button.onclick=()=>{
+      if(!openProduct(item))return;
+      const [field]=updateMissingInputs();
+      if(field)reveal(field);
+      const target=field||byId("settings-heading");
+      target.focus();
+      target.scrollIntoView({block:"center"});
+    };
+    summary.append(button);
+  }
   view("compare");
+  window.scrollTo(0,0);
 };
 view("inputs");summaries();
 

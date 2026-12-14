@@ -284,8 +284,8 @@ input:hover,select:hover{border-color:#6081a1}
 #inputs input[type=number]{appearance:textfield}
 #inputs input::-webkit-inner-spin-button{appearance:none}
 #inputs :is(input,select):focus{border-color:var(--accent);outline:2px solid #62eac426;outline-offset:1px;background:#112e34}
-#inputs .assetHead{grid-template-columns:84px repeat(4,minmax(0,1fr))}
-#inputs .asset-card{grid-template-columns:84px 1fr;margin:0 0 7px}
+#inputs .assetHead{grid-template-columns:29% repeat(4,minmax(0,1fr))}
+#inputs .asset-card{grid-template-columns:29% minmax(0,1fr);margin:0 0 7px}
 #inputs .assetHead span{font-size:12px}
 #inputs .fields label{font-size:13px}
 #inputs .asset-card label,#inputs .round-card label{font-size:0;gap:0}
@@ -381,7 +381,10 @@ input:hover,select:hover{border-color:#6081a1}
 #products select,#products input{width:100%;min-width:0}
 #inputs #localBook{color:var(--accent)}
 #inputs #products button{min-height:39px}
-#bookStatus{grid-column:1/-1;overflow-wrap:anywhere}
+.bookLine{display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:space-between;grid-column:1/-1;overflow-wrap:anywhere}
+#products.dragging{border-color:var(--accent);background:#133831;outline:2px dashed var(--accent)}
+#products.dragging #dropHint{color:var(--accent)}
+@media(pointer:coarse){#dropHint{display:none}}
 #evaluatedProduct{color:var(--ink);font-weight:600;overflow-wrap:anywhere}
 #result-state{overflow-wrap:anywhere}
 #result-state[data-state=stale]{background:#422d22;border-radius:6px;padding:4px 9px}
@@ -434,7 +437,65 @@ input:hover,select:hover{border-color:#6081a1}
  #inputs .asset-card .fields input{font-size:16px;padding:6px}
 }
 [data-grid="corr"] label{overflow-wrap:anywhere;min-width:0}
+#inputs .asset-card legend{width:100%;display:flex;align-items:center;gap:8px;padding-right:8px}
+#inputs .asset-card legend input{font-size:14px;min-height:36px}
+#inputs .asset-card legend small{font-size:12px;font-variant-numeric:tabular-nums}
+#inputs .asset-card legend small::before{content:"최초가 대비 ";color:var(--muted)}
+.assetCaption{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.assetActions{display:flex;gap:6px;flex-wrap:wrap}
+#inputs #openAssetPaste{color:var(--accent);border-color:#307166}
+#inputs #corrNote{font-size:13px}
+#inputs #corrText{overflow-wrap:anywhere}
+@media(min-width:701px){
+ #inputs .asset-card legend{display:block}
+ #inputs .asset-card legend small{margin-top:3px;line-height:1.2}
+ #inputs .asset-card{align-items:start}
+ #inputs .asset-card .fields input{min-height:36px}
+}
+@media(max-width:700px){
+ #inputs .asset-card legend{padding-right:0}
+ #inputs .asset-card legend small{flex:none;margin:0;white-space:nowrap}
+ #inputs .asset-card legend input{font-size:16px}
+ #inputs .asset-card + .asset-card{border-top:1px solid var(--line);padding-top:8px}
+}
+#assetPaste{width:min(650px,96vw);padding:20px;color:var(--ink);background:var(--panel);border:1px solid #37546b;border-radius:16px;max-height:92dvh;overflow:auto}
+#assetPaste::backdrop{background:#020911cc}
+#assetPaste form{margin:0}
+#assetPaste .row{justify-content:space-between;gap:8px}
+#assetPaste #pasteTitle{font-size:18px}
+#assetPaste #pasteTarget{color:var(--accent);overflow-wrap:anywhere;font-size:14px}
+#assetText{display:block;width:100%;resize:vertical;background:var(--control);color:var(--ink);border:1px solid #57718e;border-radius:8px;padding:10px;margin:5px 0 8px;tab-size:10;white-space:pre;line-height:1.55;font-size:14px}
+#assetPaste .pasteTools{justify-content:flex-start}
+#assetPaste .secondary{min-height:34px;font-size:13px;padding:6px 12px}
+#assetPaste .pasteFooter{justify-content:flex-end}
+#assetPaste .pasteFooter button{min-height:40px}
+#assetPaste p{font-size:13px;overflow-wrap:anywhere}
+#pastePreview{margin-top:14px}
+#pastePreview table{font-size:13px;white-space:normal;table-layout:fixed}
+#pastePreview th,#pastePreview td{overflow-wrap:anywhere;padding:7px 4px}
+#pastePreview th:first-child{width:28%}
+#pastePreview td:first-child{text-align:left}
+#pastePreview td.changed{background:#15443d;color:#89f6d2}
+#pastePreview td.empty,#pasteStatus.bad{color:#ffb5a9}
+#pasteStatus{color:var(--accent)}
+@media(max-width:550px){
+ #assetPaste{padding:12px}
+ #assetText{font-size:16px}
+ #pastePreview table{font-size:12px}
+}
 </style>
+<dialog id="assetPaste" aria-labelledby="pasteTitle">
+<form method="dialog">
+<div class="row"><h2 id="pasteTitle">기초자산 표 붙여넣기</h2><button class="secondary" aria-label="닫기" value="cancel">✕</button></div>
+<p id="pasteTarget"></p>
+<label for="assetText">엑셀에서 복사한 표</label>
+<textarea id="assetText" rows="4" spellcheck="false" autofocus placeholder="기초자산명&#9;최초가&#9;평가일 주가&#9;변동성&#9;배당률"></textarea>
+<div class="row pasteTools"><button type="button" id="pasteExample" class="secondary">예시 보기</button><button type="button" id="pasteClear" class="secondary">비우기</button></div>
+<p class="pasteHelp">첫 행에 열 제목이 있으면 순서를 맞춥니다. 제목이 없으면 자산명 1열, 숫자 4열 또는 전체 5열을 복사하세요. 빈칸은 기존 값을 유지합니다.</p>
+<div id="pastePreview"></div>
+<p id="pasteStatus" role="status"></p>
+<div class="row pasteFooter"><button class="secondary" value="cancel">취소</button><button type="button" id="pasteApply" disabled>적용</button></div>
+</form></dialog>
 <main>
 <header class="page-header">
 <div class="brand"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#61e8c0"/><path d="M8 28V18h8v-6h8v9h8M8 32h24" stroke="#0d2930" fill="none" stroke-width="3"/></svg><h1>ELS Lab</h1><span>주식형 시뮬레이터</span></div>
@@ -506,7 +567,7 @@ input:hover,select:hover{border-color:#6081a1}
 <button class="secondary" id="prevProduct">이전</button><button class="secondary" id="nextProduct">다음</button>
 <button id="batch">전체 평가</button>
 <button type="button" class="secondary" id="localBook">내 PC에서 엑셀 열기</button>
-<small role="status" id="bookStatus"></small></div>
+<div class="bookLine"><small role="status" id="bookStatus"></small><small id="dropHint">XLSX 또는 XML 파일을 여기에 놓으세요</small></div></div>
 <form id="maker" hidden></form>
 <details class="excel"><summary hidden>엑셀 불러오기 · 양식 다운로드</summary><section class="panel workbook" aria-labelledby="workbook-heading">
 <h2 id="workbook-heading">엑셀 입출력</h2>
@@ -519,7 +580,7 @@ input:hover,select:hover{border-color:#6081a1}
 <p id="mapping-status" role="status"></p>
 <details id="workbook-help"><summary>양식 안내 및 빈칸 자동 채우기</summary>
 <p>공통 행렬은 상관계수 시트 A1에 ‘기초자산명’을 쓰고 첫 행과 첫 열에 자산명을 넣으세요. 대각선은 1, 양쪽 값은 동일하게 입력하세요. XLSX에는 공통 행렬과 종목별 수정값이 따로 저장됩니다. 개별계수 시트의 값이 우선합니다.</p>
-<p>시트명과 포함한 열 제목을 유지하고, % 열에는 8%를 숫자 8로 입력하세요. 가져온 파일에서 빠진 값은 빨간 입력칸에 채우세요.</p>
+<p>시트명과 열 제목을 유지하세요. XLSX의 % 열은 숫자 8과 백분율 서식 8%를 모두 8%로 읽습니다. 일반 숫자 0.08은 0.08%입니다. 가져온 파일에서 빠진 값은 빨간 입력칸에 채우세요.</p>
 <p>자동 채우기는 발행일의 평가일 주가와 이전 회차를 바탕으로 채울 수 있는 상환 조건에 적용합니다.</p>
 <button type="button" id="fill-blanks" class="secondary">화면의 빈칸 자동 채우기</button>
 </details>
@@ -528,6 +589,7 @@ input:hover,select:hover{border-color:#6081a1}
 <div id="missing-inputs" class="missing-inputs" hidden>
 <p id="missing-count" role="status"></p>
 <div id="missing-groups"></div>
+<button type="button" class="secondary" id="quickFill" hidden>빈칸 자동 채우기</button>
 </div>
 <div id="stock-panel">
 <div class="entryLeft"><section class="input-group" aria-labelledby="contract-heading">
@@ -535,12 +597,15 @@ input:hover,select:hover{border-color:#6081a1}
 <div class="fields"><label>낙인 기준 (%)<input name="knockIn" type="number" min="0" max="100" step="0.01" value="55" required></label><label>경과기간 (년)<input name="elapsed" type="number" min="0" max="30" step="any" value="0" required></label><label>과거 낙인<select name="pastKI" required><option value="" disabled>선택하세요</option><option value="0" selected>미발생</option><option value="1">발생</option></select></label></div>
 </section>
 <section class="input-group" aria-labelledby="assets-heading">
-<div class="assetTitle"><h3 id="assets-heading">기초자산</h3><button class="secondary" id="atIssue" type="button">최초가 → 평가일 주가</button></div>
-<p class="help">엑셀 기초자산 시트의 ‘기초자산명’ 열을 불러옵니다. 비율은 최초가 대비 평가일 주가입니다.</p>
-<div class="asset-grid" data-grid="assets"><div class="assetHead"><span>자산</span><span>최초가</span><span>평가일 주가</span><span>연 변동성 (%)</span><span>연 배당률 (%)</span></div>
-<fieldset class="asset-card"><legend><span id="assetLabel1">기초자산 1</span><input type="hidden" name="assetName1"></legend><div class="fields"><label>최초기준가격<input name="reference1" type="number" min="0.000001" max="1000000000000" step="any" value="100" required></label><label>평가일 주가<input name="spot1" type="number" min="0.000001" max="1000000000000" step="any" value="100" required></label><label>연 변동성 (%)<input name="vol1" type="number" min="0" max="200" step="0.1" value="25" required></label><label>연 배당수익률 (%)<input name="dividend1" type="number" min="0" max="100" step="0.01" value="1" required></label></div></fieldset>
-<fieldset class="asset-card"><legend><span id="assetLabel2">기초자산 2</span><input type="hidden" name="assetName2"></legend><div class="fields"><label>최초기준가격<input name="reference2" type="number" min="0.000001" max="1000000000000" step="any" value="100" required></label><label>평가일 주가<input name="spot2" type="number" min="0.000001" max="1000000000000" step="any" value="100" required></label><label>연 변동성 (%)<input name="vol2" type="number" min="0" max="200" step="0.1" value="30" required></label><label>연 배당수익률 (%)<input name="dividend2" type="number" min="0" max="100" step="0.01" value="2" required></label></div></fieldset>
-<fieldset class="asset-card"><legend><span id="assetLabel3">기초자산 3</span><input type="hidden" name="assetName3"></legend><div class="fields"><label>최초기준가격<input name="reference3" type="number" min="0.000001" max="1000000000000" step="any" value="100" required></label><label>평가일 주가<input name="spot3" type="number" min="0.000001" max="1000000000000" step="any" value="100" required></label><label>연 변동성 (%)<input name="vol3" type="number" min="0" max="200" step="0.1" value="35" required></label><label>연 배당수익률 (%)<input name="dividend3" type="number" min="0" max="100" step="0.01" value="1.5" required></label></div></fieldset>
+<div class="assetTitle"><h3 id="assets-heading">기초자산</h3>
+<div class="assetActions"><button class="secondary" id="openAssetPaste" type="button">표 붙여넣기</button>
+<button class="secondary" id="atIssue" type="button">최초가 → 평가일 주가</button></div></div>
+<datalist id="assetOptions"></datalist>
+<p class="help"><span id="assetHint">자산명은 선택 사항입니다.</span> 비율은 최초가 대비 평가일 주가입니다.</p>
+<div class="asset-grid" data-grid="assets"><div class="assetHead"><span>기초자산명</span><span>최초가</span><span>평가일 주가</span><span>연 변동성 (%)</span><span>연 배당률 (%)</span></div>
+<fieldset class="asset-card"><legend><span class="assetCaption" id="assetLabel1">기초자산 1</span><input type="text" aria-label="기초자산 1 이름" name="assetName1" autocomplete="off" spellcheck="false" placeholder="자산 1"><small></small></legend><div class="fields"><label>최초기준가격<input name="reference1" type="number" min="0.000001" max="1000000000000" step="any" value="100" required></label><label>평가일 주가<input name="spot1" type="number" min="0.000001" max="1000000000000" step="any" value="100" required></label><label>연 변동성 (%)<input name="vol1" type="number" min="0" max="200" step="0.1" value="25" required></label><label>연 배당수익률 (%)<input name="dividend1" type="number" min="0" max="100" step="0.01" value="1" required></label></div></fieldset>
+<fieldset class="asset-card"><legend><span class="assetCaption" id="assetLabel2">기초자산 2</span><input type="text" aria-label="기초자산 2 이름" name="assetName2" autocomplete="off" spellcheck="false" placeholder="자산 2"><small></small></legend><div class="fields"><label>최초기준가격<input name="reference2" type="number" min="0.000001" max="1000000000000" step="any" value="100" required></label><label>평가일 주가<input name="spot2" type="number" min="0.000001" max="1000000000000" step="any" value="100" required></label><label>연 변동성 (%)<input name="vol2" type="number" min="0" max="200" step="0.1" value="30" required></label><label>연 배당수익률 (%)<input name="dividend2" type="number" min="0" max="100" step="0.01" value="2" required></label></div></fieldset>
+<fieldset class="asset-card"><legend><span class="assetCaption" id="assetLabel3">기초자산 3</span><input type="text" aria-label="기초자산 3 이름" name="assetName3" autocomplete="off" spellcheck="false" placeholder="자산 3"><small></small></legend><div class="fields"><label>최초기준가격<input name="reference3" type="number" min="0.000001" max="1000000000000" step="any" value="100" required></label><label>평가일 주가<input name="spot3" type="number" min="0.000001" max="1000000000000" step="any" value="100" required></label><label>연 변동성 (%)<input name="vol3" type="number" min="0" max="200" step="0.1" value="35" required></label><label>연 배당수익률 (%)<input name="dividend3" type="number" min="0" max="100" step="0.01" value="1.5" required></label></div></fieldset>
 </div>
 </section>
 <section class="input-group" aria-labelledby="correlation-heading">
@@ -913,6 +978,10 @@ function updateMissingInputs() {
   const text = invalid.length ? "확인할 입력값 " + invalid.length + "개 · 항목을 선택하면 첫 오류로 이동합니다." + (invalid[0].validity.customError ? " " + invalid[0].validationMessage : "") : "";
   if (missingCount.textContent !== text) missingCount.textContent = text;
   missingInputs.hidden = !invalid.length;
+  byId("quickFill").hidden=!invalid.some(f=>f.value===""&&(
+    (/^spot[123]$/.test(f.name)&&fieldFor("elapsed").valueAsNumber===0&&fieldFor("reference"+f.name.at(-1)).validity.valid)||
+    /^(?:time|coupon|barrier)[1-9]/.test(f.name)
+  ));
   return invalid;
 }
 
@@ -1184,7 +1253,12 @@ function run(fromSubmit = false) {
 }
 
 settings.addEventListener("input", event => {
-  if (event.target.form === settings) markInputsChanged(event);
+  const field=event.target;
+  if(field.form!==settings)return;
+  if(field.name.startsWith("assetName")){
+    applyFields(changedCorrelations(new Map([[field.name,field.value]]),new Map(savedState.fields)));
+  }
+  markInputsChanged(event);
 });
 settings.addEventListener("submit", event => {
   event.preventDefault();
@@ -1207,7 +1281,8 @@ function validFieldValue(field, value) {
   return test.value !== "" && test.checkValidity();
 }
 
-document.getElementById("fill-blanks").onclick = () => {
+byId("quickFill").onclick=byId("fill-blanks").onclick = () => {
+  if(pendingDraft()){note("상환 일정 초안을 먼저 적용하거나 취소하세요.",true);return}
   const get = key => fieldFor(key).value;
   let filled = 0;
   function fill(key, value) {
@@ -1227,10 +1302,13 @@ document.getElementById("fill-blanks").onclick = () => {
     if (previous !== "" && before !== "") fill("time"+i, +(2*Number(previous)-Number(before)).toFixed(8));
   }
   if (filled) markInputsChanged();
-  mappingMessage.textContent = "화면 빈칸 자동 채움 " + filled + "개.";
+  const message=filled?"빈칸 "+filled+"개를 채웠습니다. 실행 취소로 되돌릴 수 있습니다.":"자동으로 채울 수 있는 값이 없습니다. 이전 회차 또는 최초가를 확인하세요.";
+  if(filled)missingCount.textContent=message+" "+missingCount.textContent;
+  note(message,!filled);
+  if(excelPanel.open)mappingMessage.textContent=message;
 };
 const escapeXml = text => String(text).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
-let sharedRows=null;
+let sharedRows=null,sharedLookup=null;
 const overrideHeader=["종목코드","기초자산 A","기초자산 B","개별 계수","자산 쌍"];
 function applyOverrides(items,rows){
   if(!rows?.length)return;
@@ -1329,12 +1407,11 @@ document.getElementById("export-book").onclick = () => {
   if(sharedRows){
     tables[2].data=sharedRows;
     const overrides=[overrideHeader];
-    const lookup=readCorrelationMatrix(new Map([["상관계수",sharedRows]]));
     for(const item of products){
       const fields=new Map(item.state.fields);
       for(const [key,i,j] of pairs){
         const a=fields.get("assetName"+i),b=fields.get("assetName"+j),value=fields.get(key);
-        if(value!==lookup(a,b))overrides.push([item.code,a,b,value,i+"–"+j]);
+        if(value!==sharedLookup(a,b))overrides.push([item.code,a,b,value,i+"–"+j]);
       }
     }
     if(overrides.length>1)tables.push({name:"개별계수",data:overrides});
@@ -1410,6 +1487,23 @@ async function readXlsx(buffer) {
   const pathFor=r=>new URL(r.getAttribute("Target"),"https://workbook.invalid/xl/workbook.xml").pathname.slice(1);
   const shared=relationships.find(r=>r.getAttribute("Type").endsWith("/sharedStrings"));
   const strings=shared ? nodes(await xml(pathFor(shared)),"si").map(si=>nodes(si,"t").map(t=>t.textContent).join("")) : [];
+  // Excel stores a percentage such as 8% as 0.08. Only convert percentage-point columns.
+  const styleRel=relationships.find(r=>r.getAttribute("Type").endsWith("/styles"));
+  const percentStyles=new Set();
+  if(styleRel){
+    const styles=await xml(pathFor(styleRel));
+    const percentFormats=new Set(["9","10"]);
+    for(const format of nodes(styles,"numFmt")){
+      const code=format.getAttribute("formatCode")||"";
+      if(code.replace(/"[^"]*"|\\.|\[[^\]]*\]/g,"").split(";")[0].includes("%")){
+        percentFormats.add(format.getAttribute("numFmtId"));
+      }
+    }
+    const cellFormats=nodes(styles,"cellXfs")[0];
+    if(cellFormats)nodes(cellFormats,"xf").forEach((format,index)=>{
+      if(percentFormats.has(format.getAttribute("numFmtId")))percentStyles.add(index);
+    });
+  }
   const sheets=new Map();
   for(const sheet of nodes(book,"sheet")){
     const name=sheet.getAttribute("name");
@@ -1418,6 +1512,9 @@ async function readXlsx(buffer) {
     const target=relationships.find(r=>r.getAttribute("Id")===id);
     if(!target) throw Error("시트 연결을 확인하세요.");
     const doc=await xml(pathFor(target));
+    const percentColumns=new Set();
+    const headers=sheetLayouts(1).find(([title])=>title===name)?.[1]||[];
+    let hasHeader=false;
     sheets.set(name,nodes(doc,"row").map(row=>{
       const cells=[];
       for(const c of nodes(row,"c")){
@@ -1426,6 +1523,17 @@ async function readXlsx(buffer) {
         const v=nodes(c,"v")[0]?.textContent ?? "";
         const type=c.getAttribute("t");
         cells[col]=(type==="s" ? strings[Number(v)] : type==="inlineStr" ? nodes(c,"t").map(t=>t.textContent).join("") : v)?.trim() ?? "";
+        if(percentColumns.has(col)&&cells[col]){
+          if((!type||type==="n")&&percentStyles.has(Number(c.getAttribute("s")))&&Number.isFinite(+v)){
+            cells[col]=String(Number((Number(v)*100).toPrecision(15)));
+          }else if(cells[col].endsWith("%")){
+            cells[col]=cells[col].slice(0,-1).trim();
+          }
+        }
+      }
+      if(!hasHeader&&cells.some(Boolean)){
+        hasHeader=true;
+        cells.forEach((label,i)=>{if(headers.includes(label)&&label.includes("(%)"))percentColumns.add(i)});
       }
       return cells;
     }));
@@ -1522,23 +1630,23 @@ function groupWorkbook(sheets){
   return [...groups.values()];
 }
 const pairs=[["rhoAB",1,2],["rhoAC",1,3],["rhoBC",2,3]];
+const assetId=name=>name?.trim().normalize("NFC").toUpperCase();
 function readCorrelationMatrix(sheets){
   const [header,...rows]=(sheets.get("상관계수")||[]).filter(row=>row.some(Boolean));
   if(header?.[0]!=="기초자산명")return null;
   sheets.delete("상관계수"); // Shared across all products, independent of product codes.
-  const normalize=name=>name?.trim().normalize("NFC").toUpperCase();
   const columns=new Map(), lines=new Map();
   function add(map,key,value){
     if(key)map.set(key,map.has(key)?null:value);
   }
-  header.forEach((name,i)=>{if(i)add(columns,normalize(name),i)});
-  for(const row of rows)add(lines,normalize(row[0]),row);
+  header.forEach((name,i)=>{if(i)add(columns,assetId(name),i)});
+  for(const row of rows)add(lines,assetId(row[0]),row);
   function get(a,b){
     const raw=lines.get(a)?.[columns.get(b)];
     return raw && /^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(raw)?Number(raw):NaN;
   }
   return (first,second)=>{
-    const a=normalize(first),b=normalize(second);
+    const a=assetId(first),b=assetId(second);
     if(!a||!b||a===b||get(a,a)!==1||get(b,b)!==1)return "";
     const value=get(a,b);
     return Math.abs(value)<=1 && value===get(b,a)?String(value):"";
@@ -1625,23 +1733,59 @@ byId("localBook").onclick=()=>{
   byId("import-book").click();
 };
 let importRequest = 0;
-document.getElementById("import-book").onchange = async event => {
-  const input = event.target, file = input.files[0];
+const filePicker=byId("import-book"),dropZone=byId("products");
+filePicker.onchange=()=>{
+  const file=filePicker.files[0];
+  filePicker.value="";
+  importBook(file);
+};
+dropZone.addEventListener("dragover",event=>{
+  if(!event.dataTransfer.types.includes("Files"))return;
+  event.preventDefault();
+  dropZone.classList.add("dragging");
+});
+dropZone.addEventListener("dragleave",event=>{
+  if(!dropZone.contains(event.relatedTarget))dropZone.classList.remove("dragging");
+});
+dropZone.addEventListener("drop",event=>{
+  if(!event.dataTransfer.types.includes("Files"))return;
+  event.preventDefault();
+  dropZone.classList.remove("dragging");
+  if(!excelPanel.open)byId("excelToggle").click();
+  const files=event.dataTransfer.files;
+  if(files.length!==1){note("파일을 하나씩 놓아 주세요.",true);return}
+  importBook(files[0]);
+});
+async function importBook(file){
   if (!file) return;
-  if(submitButton.disabled || pendingDraft()){input.value="";note("계산 또는 일정 편집을 마친 뒤 불러오세요.",true);return}
+  if(submitButton.disabled || batching || assetDialog.open || pendingDraft()){note("계산 또는 편집을 마친 뒤 불러오세요.",true);return}
   const request = ++importRequest; const revisionAtRead=inputRevision;
   try {
+    if(!/\.(xlsx|xml)$/i.test(file.name))throw Error("XLSX 또는 XML 파일을 선택하세요.");
     if (file.size > 8000000) throw Error("8MB 이하의 입력 양식을 사용하세요.");
     const sheets = file.name.toLowerCase().endsWith(".xlsx")
       ? await readXlsx(await file.arrayBuffer())
       : readXmlSheets(parseXml(await file.text()));
     if (request !== importRequest) return;
-    if(submitButton.disabled || batching || revisionAtRead!==inputRevision)throw Error("읽는 동안 조건이 바뀌었습니다. 파일을 다시 선택하세요.");
+    if(submitButton.disabled || batching || assetDialog.open || pendingDraft() || revisionAtRead!==inputRevision)throw Error("읽는 동안 조건이 바뀌었습니다. 파일을 다시 선택하세요.");
     const originalRows=sheets.get("상관계수")?.filter(row=>row.some(Boolean));
     const matrix=readCorrelationMatrix(sheets);
     const parsed=groupWorkbook(sheets).map(item=>parseProduct(item,matrix));
     if(matrix)applyOverrides(parsed,sheets.get("개별계수"));
     sharedRows=matrix?originalRows:null;
+    sharedLookup=matrix;
+    const options=byId("assetOptions");
+    options.replaceChildren();
+    const names=new Set(sharedRows?.[0].slice(1));
+    for(const item of parsed){
+      for(const [key,value] of item.state.fields)if(key.startsWith("assetName"))names.add(value);
+    }
+    for(const name of names)if(name)options.append(new Option(name,name));
+    for(const input of settings.querySelectorAll('[name^="assetName"]')){
+      if(options.children.length)input.setAttribute("list","assetOptions");
+      else input.removeAttribute("list");
+    }
+    byId("assetHint").textContent=matrix?"자산명 변경 시 해당 쌍의 상관계수를 공통 행렬에서 다시 가져옵니다.":"자산명은 선택 사항입니다. 이름을 바꾸면 상관계수도 확인하세요.";
     products=parsed;
     records=[];
     showRecords();
@@ -1653,10 +1797,8 @@ document.getElementById("import-book").onchange = async event => {
       +(skipped?" · 제외된 행 "+skipped+"개":"");
   } catch (error) {
     if (request === importRequest) mappingMessage.textContent = "불러오기 실패 · " + error.message;
-  } finally {
-    if (request === importRequest) input.value = "";
   }
-};
+}
 
 window.addEventListener("resize", drawCharts);
 function view(id){
@@ -2039,6 +2181,7 @@ function updateEntry(){
   for(let i=1;i<=3;i++){
     const ref=fieldFor("reference"+i),spot=fieldFor("spot"+i);
     const assetName=fieldFor("assetName"+i).value;
+    fieldFor("assetName"+i).title=assetName;
     byId("assetLabel"+i).textContent=assetName ? i+" · "+assetName : "기초자산 "+i;
     const legend=ref.closest("fieldset").querySelector("legend");
     let ratio=legend.querySelector("small");
@@ -2095,11 +2238,151 @@ function parsePaste(raw,key){
   if(!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(s)||!Number.isFinite(+s))return null;
   return String(Number(s));
 }
+const assetDialog=byId("assetPaste"), assetText=byId("assetText");
+const pasteStatus=byId("pasteStatus"), pasteApply=byId("pasteApply");
+const assetKeys=["assetName","reference","spot","vol","dividend"];
+const assetTitles=["기초자산명","최초가","평가일 주가","변동성 %","배당률 %"];
+const assetHeaders=new Map([
+  ["종목코드","code"],["종목명","product"],["자산번호","index"],["기초자산번호","index"],
+  ["기초자산명","assetName"],["자산명","assetName"],["기초자산","assetName"],
+  ["최초기준가격","reference"],["최초기준가","reference"],["최초가","reference"],
+  ["평가일주가","spot"],["현재가","spot"],["평가일가격","spot"],
+  ["연변동성","vol"],["변동성","vol"],["연배당률","dividend"],["연배당수익률","dividend"],
+  ["배당수익률","dividend"],["배당률","dividend"]
+]);
+function assetColumn(title){
+  return assetHeaders.get(title.replace(/[\s()%％]/g,""));
+}
+function changedCorrelations(changes,previous){
+  const result=new Map();
+  if(!sharedLookup)return result;
+  const name=i=>changes.get("assetName"+i)??fieldFor("assetName"+i).value;
+  const changed=i=>assetId(name(i))!==assetId(previous?.get("assetName"+i)??fieldFor("assetName"+i).value);
+  for(const [key,i,j] of pairs){
+    if(changed(i)||changed(j))result.set(key,sharedLookup(name(i),name(j)));
+  }
+  return result;
+}
+function applyFields(changes){
+  for(const [key,value] of changes)fieldFor(key).value=value;
+}
+function assetPatch(text,first){
+  const rows=text.replace(/\r/g,"").replace(/\n+$/,"").split("\n").map(row=>row.split("\t").map(v=>v.trim()));
+  let columns=rows[0].map(assetColumn);
+  const hasHeader=columns.some(Boolean);
+  if(hasHeader){
+    if(columns.includes(undefined)||new Set(columns).size!==columns.length)throw Error("열 제목이 중복되거나 인식되지 않습니다. 기초자산 시트의 제목을 확인하세요.");
+    rows.shift();
+  }else if(columns.length===5)columns=assetKeys;
+  else if(columns.length===4)columns=assetKeys.slice(1);
+  else if(columns.length===1)columns=["assetName"];
+  else throw Error("제목 없이 붙여넣을 때는 자산명 1열, 숫자 4열 또는 전체 5열을 선택하세요.");
+  const seen=new Set(),changes=new Map();
+  for(const [i,row] of rows.entries()){
+    if(!row.some(Boolean))continue;
+    const line=(i+(hasHeader?2:1))+"행 · ";
+    if(row.length!==columns.length)throw Error(line+"열 개수가 다릅니다.");
+    const data=Object.fromEntries(columns.map((key,j)=>[key,row[j]]));
+    if(("code" in data && data.code!==selectedProduct.code)||(!data.code&&data.product&&data.product!==selectedProduct.name))throw Error(line+"선택한 종목과 다릅니다. 해당 종목의 행만 복사하세요.");
+    const n="index" in data?Number(data.index):first+i;
+    if(!Number.isInteger(n)||n<1||n>3||seen.has(n))throw Error(line+"자산번호는 1~3 사이여야 하며 중복할 수 없습니다.");
+    seen.add(n);
+    for(const key of assetKeys){
+      if(!data[key])continue;
+      const field=fieldFor(key+n);
+      const value=key==="assetName"?data[key]:parsePaste(data[key],key);
+      if(!validFieldValue(field,value))throw Error(line+assetTitles[assetKeys.indexOf(key)]+" 값 또는 단위를 확인하세요.");
+      if(value!==field.value)changes.set(key+n,value);
+    }
+  }
+  for(const [key,value] of changedCorrelations(changes))changes.set(key,value);
+  return changes;
+}
+let firstAsset=1;
+function previewAssets(){
+  const preview=byId("pastePreview");
+  preview.replaceChildren();
+  pasteApply.disabled=true;
+  pasteStatus.classList.remove("bad");
+  if(!assetText.value.trim()){
+    pasteStatus.textContent="한 종목의 기초자산을 최대 3개까지 입력할 수 있습니다.";
+    return;
+  }
+  try{
+    const changes=assetPatch(assetText.value,firstAsset);
+    const table=document.createElement("table");
+    const header=table.createTHead().insertRow();
+    for(const title of assetTitles){
+      const th=document.createElement("th");th.scope="col";th.textContent=title;header.append(th);
+    }
+    const body=table.createTBody();
+    for(const n of [1,2,3]){
+      const row=body.insertRow();
+      for(const key of assetKeys){
+        const cell=row.insertCell(),field=key+n;
+        const value=changes.get(field)??fieldFor(field).value;
+        cell.textContent=value||"—";
+        cell.className=changes.has(field)?"changed":!value?"empty":"";
+      }
+    }
+    preview.append(table);
+    const corr=pairs.filter(([key])=>changes.has(key));
+    if(corr.length){
+      const hint=document.createElement("p");
+      hint.textContent="행렬 재조회 · "+corr.map(([key,i,j])=>i+"–"+j+" "+(changes.get(key)||"직접 입력 필요")).join(" / ");
+      preview.append(hint);
+    }
+    const count=changes.size-corr.length;
+    pasteStatus.textContent=count?"강조된 "+count+"개 입력값을 변경합니다.":"기존 입력과 달라지는 값이 없습니다.";
+    pasteApply.disabled=!count;
+    return changes;
+  }catch(error){
+    pasteStatus.classList.add("bad");
+    pasteStatus.textContent=error.message;
+  }
+}
+function openAssetPaste(text="",first=1){
+  firstAsset=first;
+  byId("pasteTarget").textContent=productLabel(selectedProduct)+" · 자산 "+first+"부터 적용";
+  assetText.value=text;
+  previewAssets();
+  assetDialog.showModal();
+  assetText.focus();
+}
+byId("openAssetPaste").onclick=()=>openAssetPaste();
+assetText.oninput=()=>{
+  byId("pasteTarget").textContent=productLabel(selectedProduct)+" · 자산 "+firstAsset+"부터 적용";
+  previewAssets();
+};
+byId("pasteExample").onclick=()=>{
+  assetText.value=[assetTitles,["S&P 500","5,000","4,900","18%","1.5%"],["KOSPI 200","350","360","22%","2%"],["NASDAQ 100","20,000","19,500","25%","0.8%"]].map(row=>row.join("\t")).join("\n");
+  firstAsset=1;
+  byId("pasteTarget").textContent=productLabel(selectedProduct)+" · 예시 데이터";
+  previewAssets();
+  assetText.select();
+};
+byId("pasteClear").onclick=()=>{assetText.value="";assetText.oninput();assetText.focus()};
+pasteApply.onclick=()=>{
+  const changes=previewAssets();
+  if(!changes||pasteApply.disabled)return;
+  applyFields(changes);
+  markInputsChanged();
+  assetDialog.close();
+  note("기초자산 표를 반영했습니다. 실행 취소로 되돌릴 수 있습니다.");
+};
 settings.addEventListener("paste",e=>{
   const start=e.target,area=start.closest("[data-grid]");
-  if(!e.clipboardData||start.type!=="number"||start.form!==settings)return;
+  if(!e.clipboardData||start.form!==settings)return;
   const raw=e.clipboardData.getData("text/plain").replace(/\r/g,"").replace(/\n+$/,"");
-  if(!/[\t\n,%−]/.test(raw))return;
+  if(area?.dataset.grid==="assets"&&/[\t\n]/.test(raw)){
+    const first=raw.split("\n",1)[0].split("\t");
+    if(start.type==="text"||first.length>=5||first.some(assetColumn)){
+      e.preventDefault();
+      openAssetPaste(raw,Number(start.name.at(-1)));
+      return;
+    }
+  }
+  if(start.type!=="number"||!/[\t\n,%−]/.test(raw))return;
   e.preventDefault();
   const type=area?.dataset.grid;
   const rows=type?matrixFor(type):[[start.name]];
@@ -2130,6 +2413,12 @@ settings.addEventListener("paste",e=>{
 settings.addEventListener("keydown",e=>{
   if(e.key!=="Enter"||e.target.form!==settings||e.isComposing)return;
   if(e.ctrlKey||e.metaKey){e.preventDefault();if(!submitButton.disabled)run(true);return}
+  if(e.target.name.startsWith("assetName")){
+    e.preventDefault();
+    const i=Number(e.target.name.at(-1))+(e.shiftKey?-1:1);
+    const target=fieldFor("assetName"+i)||fieldFor(i>3?"reference1":"assetName1");
+    target.focus();target.select();return;
+  }
   if(e.target.type!=="number")return;
   e.preventDefault();
   const area=e.target.closest("[data-grid]");
